@@ -1,26 +1,36 @@
 blueprint:
-  name: Home Energy Dashboard (AWTRIX NG TC002) V0.4
+  name: Home Energy Dashboard (AWTRIX NG TC002) V0.5
   description: |
-    Version: V0.4
+    Version: V0.5
 
-    A quiet, full-resolution energy illustration for the Ulanzi TC002 running
-    AWTRIX NG. A nearly full-height house sits in the center, with solar panels
-    on its upper-left roof, the battery at lower left and a power pole at right.
-    The sun rises in stages with increasing solar production; at zero production
-    a moon appears. Multiple sun-colored pixels move across dark solar panels.
-    The battery fill and color show its charge level; green/yellow pixels show
-    charging/discharging. Windows flicker subtly. There are no quadrant dividers
-    or scrolling text.
+    A full-resolution energy illustration for the Ulanzi TC002 running AWTRIX
+    NG, using its 52 x 16 pixel layout. The centered house has solar panels on
+    its upper-left roof, the battery at lower left and the grid pole at right.
+    House, windows, door, pole and grass change tone with Home Assistant's sun
+    elevation. The windows cycle through left, right, both and off, seven
+    seconds per state; a dim hall light appears behind the door when both
+    windows are off. At zero solar production, a moon appears; otherwise the
+    sun rises in stages and animated pixels move across the panels.
+
+    The value at upper right is calculated as PV + grid - battery power. PV,
+    grid and battery power sensors must all be valid for this value; otherwise
+    it shows --. The battery percentage sensor is only used for the battery
+    graphic and percentage. There are no quadrant dividers or scrolling text.
 
     **Sensor conventions**
     - Solar power: production in watts; negative values are treated as positive.
-    - Grid power: positive = import, negative = export.
-    - Battery level: state of charge in percent (clamped to 0-100%).
-    - Optional battery power: positive = charging, negative = discharging.
+      Required with the grid and battery power sensors for house consumption.
+    - Grid power: watts; positive = import, negative = export. Required with PV
+      and battery power for house consumption.
+    - Battery level: state of charge in percent (clamped to 0-100%); not used
+      in the house-consumption calculation.
+    - Battery power: positive = charging, negative = discharging. Optional for
+      battery-flow animation, required with PV and grid power for consumption.
 
     No custom icons are required. The dashboard updates on sensor changes and
-    once per second for the subtle flow animation. It expires after 10 seconds
-    without an update.
+    once per second for the animations. Daylight follows the configured Home
+    Assistant location via sun.sun; the TC002 has no ambient-light sensor.
+    The app expires after 10 seconds without an update.
 
     By https://github.com/foundnobetter/ha-blueprints
   domain: automation
@@ -37,7 +47,7 @@ blueprint:
           multiple: true
     solar_power_sensor:
       name: Solar power sensor
-      description: Current solar production in watts
+      description: Current solar production in W. Used for the solar display; required with grid and battery power to calculate house consumption.
       selector:
         entity:
           filter:
@@ -46,7 +56,7 @@ blueprint:
           multiple: false
     grid_power_sensor:
       name: Grid power sensor
-      description: Grid power in watts (positive = import, negative = export)
+      description: Grid power in W (positive = import, negative = export). Required with PV and battery power to calculate house consumption.
       selector:
         entity:
           filter:
@@ -55,7 +65,7 @@ blueprint:
           multiple: false
     battery_level_sensor:
       name: Battery level sensor
-      description: Battery state of charge in percent
+      description: Battery state of charge in percent; used for the battery fill, color and percentage only, not for house-consumption calculation.
       selector:
         entity:
           filter:
@@ -64,7 +74,7 @@ blueprint:
           multiple: false
     battery_power_sensor:
       name: Battery power sensor
-      description: Optional. Positive = charging, negative = discharging; animates the battery flow direction
+      description: Optional for battery-flow animation. Positive = charging, negative = discharging. Required with PV and grid power to calculate house consumption.
       default: null
       selector:
         entity:
@@ -185,8 +195,12 @@ variables:
     {%- set battery_power_state = states(battery_power_sensor) if has_battery_power else 'unknown' %}
     {%- set battery_power_valid = battery_power_state | is_number %}
     {%- set battery_power = battery_power_state | float(0) %}
+    {%- set home_consumption_valid = solar_valid and grid_valid and has_battery_power and battery_power_valid %}
+    {%- set home_consumption_watts = solar_watts + grid_watts - battery_power %}
     {%- set solar_text = format_power(solar_watts) if solar_valid else '--' %}
+    {%- set solar_text_align = 'start' if solar_watts == 0 else 'end' %}
     {%- set grid_text = format_power(grid_watts | abs) if grid_valid else '--' %}
+    {%- set home_consumption_text = (('-' ~ format_power(home_consumption_watts | abs)) if home_consumption_watts < 0 else format_power(home_consumption_watts)) if home_consumption_valid else '--' %}
     {%- if not solar_valid %}
       {%- set solar_stage = 'unknown' %}
       {%- set solar_color = '#718096' %}
@@ -208,10 +222,44 @@ variables:
     {%- else %}
       {%- set grid_color = '#FB7185' if grid_watts > tolerance else '#4ADE80' if grid_watts < -tolerance else '#94A3B8' %}
     {%- endif %}
+    {%- set sun_elevation = state_attr('sun.sun', 'elevation') | float(-90) %}
+    {%- if sun_elevation >= 5 %}
+      {%- set house_color = '#C5B28D' %}
+      {%- set house_outline = '#E5D6B6' %}
+      {%- set window_base_color = '#665944' %}
+      {%- set window_light_color = '#685638' %}
+      {%- set door_color = '#78634B' %}
+      {%- set door_handle_color = '#A18A65' %}
+      {%- set hallway_color = '#403528' %}
+      {%- set pole_color = '#98A49D' %}
+      {%- set grass_color = '#477548' %}
+    {%- elif sun_elevation >= -6 %}
+      {%- set house_color = '#85745A' %}
+      {%- set house_outline = '#A99A7F' %}
+      {%- set window_base_color = '#40392E' %}
+      {%- set window_light_color = '#59482F' %}
+      {%- set door_color = '#554939' %}
+      {%- set door_handle_color = '#827154' %}
+      {%- set hallway_color = '#352C23' %}
+      {%- set pole_color = '#68736F' %}
+      {%- set grass_color = '#334536' %}
+    {%- else %}
+      {%- set house_color = '#403B33' %}
+      {%- set house_outline = '#777D83' %}
+      {%- set window_base_color = '#282B2E' %}
+      {%- set window_light_color = '#50432E' %}
+      {%- set door_color = '#2B2A28' %}
+      {%- set door_handle_color = '#716D65' %}
+      {%- set hallway_color = '#30271F' %}
+      {%- set pole_color = '#465159' %}
+      {%- set grass_color = '#222D25' %}
+    {%- endif %}
     {%- set battery_text = (battery_soc | string ~ '%') if battery_valid else '--' %}
     {%- set battery_soc_color = '#FB7185' if battery_soc < 25 else '#F6C85F' if battery_soc < 60 else '#43E6B5' %}
     {%- set battery_color = battery_soc_color if battery_valid else '#718096' %}
     {%- set phase = now().second %}
+    {%- set unix_seconds = as_timestamp(now()) | int %}
+    {%- set window_phase = (unix_seconds // 7) % 4 %}
     {%- set battery_fill_count = (battery_soc * 16 / 100) | round(0) | int %}
     {%- set motion = namespace(commands=[]) %}
     {%- if solar_stage == 'unknown' %}
@@ -231,20 +279,24 @@ variables:
         {%- set motion.commands = motion.commands + [['pixel', 24 + point, 4, solar_color]] %}
       {%- endfor %}
     {%- endif %}
-    {%- if phase % 8 in [0, 1] %}
-      {%- set motion.commands = motion.commands + [['pixel', 24, 8, '#8A765B']] %}
-    {%- elif phase % 8 == 4 %}
-      {%- set motion.commands = motion.commands + [['pixel', 31, 9, '#8A765B']] %}
+    {%- if window_phase in [0, 2] %}
+      {%- set motion.commands = motion.commands + [['rectFill', 24, 8, 2, 2, window_light_color]] %}
+    {%- endif %}
+    {%- if window_phase in [1, 2] %}
+      {%- set motion.commands = motion.commands + [['rectFill', 30, 8, 2, 2, window_light_color]] %}
+    {%- endif %}
+    {%- if window_phase == 3 %}
+      {%- set motion.commands = motion.commands + [['pixel', 27, 14, hallway_color]] %}
     {%- endif %}
     {%- if grid_valid and grid_watts > tolerance %}
       {%- for offset in [0, 3, 6] %}
         {%- set point = (phase + offset) % 16 %}
-        {%- set motion.commands = motion.commands + [['pixel', 49 - point, 12, grid_color]] %}
+        {%- set motion.commands = motion.commands + [['pixel', 49 - point, 14, grid_color]] %}
       {%- endfor %}
     {%- elif grid_valid and grid_watts < -tolerance %}
       {%- for offset in [0, 3, 6] %}
         {%- set point = (phase + offset) % 16 %}
-        {%- set motion.commands = motion.commands + [['pixel', 34 + point, 12, grid_color]] %}
+        {%- set motion.commands = motion.commands + [['pixel', 34 + point, 14, grid_color]] %}
       {%- endfor %}
     {%- endif %}
     {%- if battery_power_valid and battery_power > battery_tolerance %}
@@ -280,24 +332,33 @@ variables:
               ["rectFill", 1, 11, 4, 4, "#182536"],
               ["rectFill", 2, 9, 2, 1, battery_color],
               ["line", 6, 14, 22, 14, "#143A37"],
-              ["line", 22, 5, 28, 0, "#AFC4D8"],
-              ["line", 28, 0, 34, 5, "#AFC4D8"],
-              ["rectFill", 23, 5, 10, 11, "#101A28"],
-              ["rect", 23, 5, 10, 11, "#AFC4D8"],
+              ["line", 22, 5, 28, 0, house_outline],
+              ["line", 28, 0, 34, 5, house_outline],
+              ["rectFill", 23, 5, 10, 11, house_color],
+              ["rect", 23, 5, 10, 11, house_outline],
               ["rectFill", 24, 3, 6, 2, "#252E39"],
               ["rect", 24, 3, 6, 2, "#3A4653"],
               ["line", 26, 3, 26, 4, "#3A4653"],
               ["line", 28, 3, 28, 4, "#3A4653"],
-              ["rectFill", 24, 8, 2, 2, "#243247"],
-              ["rectFill", 30, 8, 2, 2, "#243247"],
-              ["rectFill", 27, 11, 2, 5, "#243247"],
-              ["pixel", 28, 13, "#8A765B"],
-              ["line", 33, 12, 50, 12, "#3B2938"],
-              ["line", 51, 0, 51, 15, "#526A81"],
-              ["line", 49, 3, 51, 3, "#526A81"],
-              ["line", 49, 6, 51, 6, "#526A81"],
-              ["line", 50, 9, 51, 9, "#526A81"],
-              ["line", 49, 15, 51, 15, "#526A81"]
+              ["rectFill", 24, 8, 2, 2, window_base_color],
+              ["rectFill", 30, 8, 2, 2, window_base_color],
+              ["rectFill", 27, 11, 2, 5, door_color],
+              ["pixel", 28, 13, door_handle_color],
+              ["pixel", 19, 15, grass_color],
+              ["pixel", 20, 15, grass_color],
+              ["pixel", 21, 15, grass_color],
+              ["pixel", 22, 15, grass_color],
+              ["pixel", 33, 15, grass_color],
+              ["pixel", 34, 15, grass_color],
+              ["pixel", 35, 15, grass_color],
+              ["pixel", 36, 15, grass_color],
+              ["pixel", 37, 15, grass_color],
+              ["line", 33, 14, 50, 14, "#3B2938"],
+              ["line", 51, 0, 51, 15, pole_color],
+              ["line", 49, 3, 51, 3, pole_color],
+              ["line", 49, 6, 51, 6, pole_color],
+              ["line", 50, 9, 51, 9, pole_color],
+              ["line", 49, 15, 51, 15, pole_color]
             ]
           },
           {
@@ -307,11 +368,11 @@ variables:
           },
           {
             "id": "solar-power",
-            "box": [6, 0, 15, 7],
+            "box": [7, 0, 16, 7],
             "text": solar_text,
             "font": "small",
             "color": solar_color,
-            "align": "start",
+            "align": solar_text_align,
             "valign": "center",
             "scroll": "static"
           },
@@ -321,7 +382,7 @@ variables:
             "text": battery_text,
             "font": "small",
             "color": battery_color,
-            "align": "center",
+            "align": "start",
             "valign": "center",
             "scroll": "static"
           },
@@ -331,6 +392,16 @@ variables:
             "text": grid_text,
             "font": "small",
             "color": grid_color,
+            "align": "center",
+            "valign": "center",
+            "scroll": "static"
+          },
+          {
+            "id": "home-consumption",
+            "box": [34, 0, 17, 5],
+            "text": home_consumption_text,
+            "font": "small",
+            "color": "#E5D6B6",
             "align": "center",
             "valign": "center",
             "scroll": "static"

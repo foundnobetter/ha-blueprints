@@ -1,33 +1,39 @@
 # AWTRIX NG Blueprints for TC002
 
-The TC002 has a **52 × 16** display. Unlike blueprints for smaller AWTRIX clocks,
-the dashboard uses a full-resolution illustration without quadrant dividers:
-the house fills the center, the battery sits at lower left and a power pole at
-right. Solar and grid values stay fixed beside their symbols. There is no
-scrolling text.
+The TC002 layout uses **52 × 16 pixels (832 pixels total)**. AWTRIX NG layouts
+and drawing commands address this full grid directly. The energy dashboard has
+no quadrant dividers or scrolling text: the house fills the center, the battery
+is at lower left, and the power pole is at right.
 
 ## Requirements
 
-- Home Assistant with the MQTT integration
+- Home Assistant with the MQTT integration and a configured location for `sun.sun`
 - TC002 running AWTRIX NG, connected to the same MQTT broker with Home Assistant discovery enabled
-- A solar production sensor, a grid power sensor and a battery percentage sensor
+- Solar power, grid power, battery level and battery power sensors
 
 ## Home Energy Dashboard
 
-Current version: **V0.4**
+Current version: **V0.5**
 
-[![Import Home Energy Dashboard V0.4](https://img.shields.io/badge/Import-Energy%20Dashboard%20V0.4-blue?style=flat-square)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Ffoundnobetter%2Fha-blueprints%2Fmain%2Fblueprints%2Fawtrix-ng%2Ftc002%2Fenergy_dashboard.yaml)
+[![Import Home Energy Dashboard V0.5](https://img.shields.io/badge/Import-Energy%20Dashboard%20V0.5-blue?style=flat-square)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Ffoundnobetter%2Fha-blueprints%2Fmain%2Fblueprints%2Fawtrix-ng%2Ftc002%2Fenergy_dashboard.yaml)
 
-Select the TC002, a solar production sensor, a grid power sensor and a battery
-percentage sensor. Battery color and fill show state of charge. The optional
-battery power sensor animates the direction of charge or discharge; without it,
-the battery connection stays still.
+Select the TC002 and the four sensors:
 
-The grid sensor must be positive for import and negative for export. Values are
-shown without `PV` or `Grid` labels; color and moving points indicate flow
-direction. Power is shown in W, kW, MW, GW or TW as appropriate. No icon
-downloads are needed. The pushed app is named `energy_dashboard`; arrange it in
-the rotation from the TC002's web UI if you want to change its position.
+- **Solar power (W):** drives the solar value and animation; required for house consumption.
+- **Grid power (W):** positive means import, negative means export; required for house consumption.
+- **Battery level (%):** controls battery fill, color and percentage only. It is not part of the consumption calculation.
+- **Battery power (W):** positive means charging, negative means discharging. It animates battery flow and is required for house consumption.
+
+House consumption is calculated as **PV + grid − battery power**. A valid PV,
+grid and battery power reading are all required; if one is missing or invalid,
+the value displays `--`. Power sensors must report watts. Battery-level
+readings are clamped to 0–100%.
+
+The solar value is left-aligned with the battery percentage when PV is zero.
+With production, it is right-aligned in the same fixed box so longer values
+grow to the left. The house-consumption value sits at upper right, above the
+grid value. The grid line and its moving flow pixels share the battery line's
+height. All values use static boxes and do not scroll.
 
 At exactly 0 W, the solar symbol is a moon. As production rises above zero, an
 orange sun rises in stages; at the configured high threshold it becomes a full
@@ -37,22 +43,21 @@ Multiple sun-colored pixels move across the dark gray roof panels while
 producing power.
 
 The battery graphic fills according to charge and changes from red below 25%,
-to yellow from 25% through 59%, and green at 60% or higher. Its percentage is
-shown above the connection to the house. Grid import is coral and export green;
-the moving points show the direction of energy flow without a `Grid` label.
-Battery-flow pixels are green while charging and yellow while discharging.
-House windows flicker subtly on a timer, independently of sensor readings; the
-door detail is intentionally dim.
+to yellow from 25% through 59%, and green at 60% or higher. Grid import is coral
+and export green. Battery-flow pixels are green while charging and yellow while
+discharging.
 
-All three numeric values use fixed-width boxes sized for up to five small-font
-characters, so values such as `23kW`, `500W` and `1.2kW` stay out of the
-illustration and never scroll.
+House, windows, door, power pole and grass use day, twilight and night colors
+based on `sun.sun` elevation (the TC002 has no ambient-light sensor). The two
+2×2 windows cycle through left on, right on, both on and both off, staying in
+each state for seven seconds. When both are off, a dim warm pixel suggests
+light in the hall behind the entrance door.
 
-Solar, grid and battery-level changes update the app immediately. A one-second
-refresh drives the subtle animation and updates optional battery-power data.
-The app's 10-second lifetime removes stale data if Home Assistant stops
-updating.
+Solar, grid, battery level and battery power changes update the app
+immediately. A one-second refresh drives the animations. The app's 10-second
+lifetime removes stale data if Home Assistant stops updating.
 
-The dashboard uses AWTRIX NG's native [TC002 layout](https://blueforcer.github.io/awtrix-ng/tc002/guides/layouts/).
-It is for the TC002's 52 × 16 display and is separate from the existing 8-row
-AWTRIX NG blueprints.
+No icon downloads are needed. The pushed app is named `energy_dashboard`;
+arrange it in the rotation from the TC002's web UI if you want to change its
+position. See AWTRIX NG's native [TC002 layout
+documentation](https://blueforcer.github.io/awtrix-ng/tc002/guides/layouts/).

@@ -6,11 +6,14 @@ Dieses Repository enthält Home-Assistant-Blueprints für AWTRIX-Displays. Die B
 
 Zentrale Struktur:
 
-- `Awtrix3/`: Blueprints für AWTRIX 3 / SVITRIX
-- `AwtrixNG/`: Blueprints für AWTRIX NG
+- `blueprints/awtrix-ng/compact/`: Blueprints für kompakte AWTRIX-NG-Displays
+- `blueprints/awtrix-ng/tc002/`: TC002-spezifische Layouts mit 52 × 16 logischen Pixeln
+- `blueprints/awtrix3-svitrix/`: Blueprints für AWTRIX 3 / SVITRIX
+- `assets/`: Display-Screenshots, nach Firmware und Display geordnet
+- `docs/`: Installations- und Bedienungsanleitungen
 - `README.md`: Überblick, Installationshinweise und Variantenvergleich
 
-Die beiden Varianten sind bewusst getrennt: Sie verwenden unterschiedliche MQTT-Topics, Payload-Formate und Icon-Systeme. Eine Blaupause aus `Awtrix3/` darf nicht ohne weiteres in `AwtrixNG/` übernommen werden.
+Die beiden Varianten sind bewusst getrennt: Sie verwenden unterschiedliche MQTT-Topics, Payload-Formate und Icon-Systeme. Eine Blaupause aus `blueprints/awtrix3-svitrix/` darf nicht ohne weiteres in `blueprints/awtrix-ng/` übernommen werden.
 
 ## Was in diesem Projekt wichtig ist
 
@@ -33,7 +36,7 @@ Jede Variante hat eigene Semantik:
 - AWTRIX NG verwendet AWTRIX Hub-Icon-Namen
 - AWTRIX 3 / SVITRIX verwendet LaMetric Icon IDs
 
-Wenn ein Blueprint bearbeitet wird, muss die passende Variante ausgewählt und die Beschreibung im passenden Ordner angepasst werden.
+Wenn ein Blueprint bearbeitet wird, muss die passende Variante ausgewählt und die Anleitung unter `docs/` angepasst werden.
 
 ### 3) Dateien sind Konfigurationsartefakte
 
@@ -49,16 +52,17 @@ Das Projekt hat keine typischen Python-/Node-/Test-Workflows. Die primäre Quali
 
 ### Beim Ändern von Blueprints
 
-- Nur die passende Variante editieren (`Awtrix3/` oder `AwtrixNG/`)
+- Nur die passende Variante editieren (`blueprints/awtrix3-svitrix/` oder `blueprints/awtrix-ng/`)
 - MQTT-Topics, Payload-Schlüssel und App-Namen nicht zwischen Varianten vertauschen
 - Benutzereingaben (`input:`) sauber benennen und dokumentieren
 - Standardwerte/Thresholds nur dann ändern, wenn es eine klar definierte Ursache gibt
-- Änderungen an Icons, Farben und App-Namen mit der Beschreibung im Blueprint abstimmen
+- Änderungen an Icons, Farben, App-Namen und Versionen mit der Anleitung unter `docs/` abstimmen
+- Jeder Blueprint muss eine Versionsnummer im sichtbaren Blueprint-Namen und in der Beschreibung enthalten. Dokumentation und Import-Beschriftung sollen dieselbe Version nennen.
 
 ### Beim Hinzufügen neuer Blueprints
 
-- Ordner passend zur Display-Variante wählen
-- README mit Import-Link und Beschreibung ergänzen
+- Ordner unter `blueprints/` passend zu Firmware und Display wählen
+- `docs/` mit Import-Link und Beschreibung ergänzen
 - Screenshots nachvollziehbar benennen
 - Import-Links und Dateipfade in der Dokumentation konsistent halten
 
@@ -75,8 +79,9 @@ Ein sinnvoller Change sollte diese Kriterien erfüllen:
 - valide Home Assistant Blueprint-Struktur
 - keine Vermischung zwischen AWTRIX 3 und AWTRIX NG
 - konsistente Namen, Geräteauswahl, MQTT-Themen und Icon-Referenzen
+- sichtbare Versionsnummer in Blueprint-Name, Beschreibung und passender Anleitung
 - verständliche Beschreibung für Endnutzer
-- README und Blueprint-Beschreibung in Sync
+- README, Anleitungen und Blueprint-Beschreibung in Sync
 
 ## Validierung
 
@@ -85,7 +90,7 @@ Es gibt keine klassische Build- oder Test-Suite. Für Änderungen an YAML-Dateie
 - YAML-Syntax prüfen
 - Blueprint-Struktur auf gültige Home Assistant Keys prüfen
 - Variants- und Topic-Konsistenz manuell prüfen
-- README-Links und Import-Buttons nach Änderungen kontrollieren
+- README- und `docs/`-Links sowie Import-Buttons nach Änderungen kontrollieren
 
 Beispiel für eine einfache Syntax-Prüfung:
 
@@ -95,10 +100,10 @@ python -c "import yaml, pathlib; files = list(pathlib.Path('.').rglob('*.yaml'))
 
 ## Empfehlung für AI-Tools
 
-Für dieses Projekt ist `AGENTS.md` im Repository-Root die beste allgemeine Lösung. Wenn das Projekt zusätzlich mit GitHub Copilot oder einem anderen Tool genutzt werden soll, kann zusätzlich eine knappe `/.github/copilot-instructions.md` angelegt werden, die auf `AGENTS.md` verweist.
+Für dieses Repository ist `AGENTS.md` im Repository-Root die beste allgemeine Lösung. Wenn das Projekt zusätzlich mit GitHub Copilot oder einem anderen Tool genutzt werden soll, kann zusätzlich eine knappe `/.github/copilot-instructions.md` angelegt werden, die auf `AGENTS.md` verweist.
 
-Ziel: AI-Agents sollen die Domäne "Home Assistant Blueprint für AWTRIX-Displays" respektieren und nicht versehentlich die beiden Variants mischen.
+Ziel: AI-Agents sollen die Domäne "Home Assistant Blueprint für AWTRIX-Displays" respektieren und nicht versehentlich die beiden Varianten mischen.
 
 ## Kurzform für Agenten
 
-> Dieses Repository enthält Home Assistant Blueprints für AWTRIX-Displays. Bearbeite immer nur die passende Variante (`Awtrix3` oder `AwtrixNG`) und halte MQTT-Topics, Payloads, Icon-Systeme und README-Links konsistent. Keine Vermischung zwischen AWTRIX 3/SVITRIX und AWTRIX NG. Dokumentation und Import-Links müssen zu jeder Blueprint passen.
+> Dieses Repository enthält Home-Assistant-Blueprints für AWTRIX-Displays. Bearbeite immer nur die passende Variante unter `blueprints/` und halte MQTT-Topics, Payloads, Icon-Systeme und Links konsistent. Keine Vermischung zwischen AWTRIX 3 / SVITRIX und AWTRIX NG. Jeder Blueprint braucht eine sichtbare Versionsnummer; Dokumentation und Import-Links müssen dazu passen.
