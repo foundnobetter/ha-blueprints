@@ -1,6 +1,8 @@
 blueprint:
-  name: Home Energy Dashboard (AWTRIX NG TC002)
+  name: Home Energy Dashboard (AWTRIX NG TC002) V0.2
   description: |
+    Version: V0.2
+
     A calm, full-resolution energy graphic for the Ulanzi TC002 running AWTRIX NG.
     A house connects the grid to a battery; the solar panel sits on the roof.
     Solar and grid power appear as fixed values above the illustration, with the

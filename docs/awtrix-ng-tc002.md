@@ -14,7 +14,9 @@ battery graphic. There is no scrolling text.
 
 ## Home Energy Dashboard
 
-[![Import Home Energy Dashboard](https://img.shields.io/badge/Import-Energy%20Dashboard-blue?style=flat-square)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Ffoundnobetter%2Fha-blueprints%2Fmain%2Fblueprints%2Fawtrix-ng%2Ftc002%2Fenergy_dashboard.yaml)
+Current version: **V0.2**
+
+[![Import Home Energy Dashboard V0.2](https://img.shields.io/badge/Import-Energy%20Dashboard%20V0.2-blue?style=flat-square)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Ffoundnobetter%2Fha-blueprints%2Fmain%2Fblueprints%2Fawtrix-ng%2Ftc002%2Fenergy_dashboard.yaml)
 
 Select the TC002, a solar production sensor, a grid power sensor and a battery
 percentage sensor. The optional battery power sensor colors the battery and
