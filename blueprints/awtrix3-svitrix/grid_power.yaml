@@ -1,28 +1,26 @@
 blueprint:
-  name: Grid Power Flow Monitor
+  name: Grid Power Flow Monitor (AWTRIX 3 / SVITRIX) / Netzleistungsanzeige V1.0
   description: |
-    Displays current grid import/export power on Ulanzi TC001 and compatible LED
-    display with AWTRIX / SVITRIX firmware.
+    Version / Version: V1.0
 
-    Shows real-time grid power in watts (W) or kilowatts (kW).
+    EN: Shows current grid power in W or kW on an AWTRIX 3 / SVITRIX display.
+    Install icon 71129 for export, 71130 for import and 71132 for neutral flow.
+    The sensor must be negative for export and positive for import. Values
+    within the configurable tolerance around zero are shown as neutral.
 
-    **Grid power state colors**
-    - Green 🟢: Export / Einspeisung ins Netz
-    - White ⚪: Neutral range around 0 W
-    - Orange 🟠: Import / Bezug aus dem Netz
+    DE: Zeigt die aktuelle Netzleistung in W oder kW auf einem AWTRIX-3-/
+    SVITRIX-Display an. Installiere Icon 71129 für Einspeisung, 71130 für
+    Netzbezug und 71132 für neutralen Stromfluss. Der Sensor muss bei
+    Einspeisung negativ und bei Netzbezug positiv sein. Werte innerhalb der
+    einstellbaren Toleranz um null werden als neutral angezeigt.
 
-    **Required display icons**
-    - 71129: grid export
-    - 71130: grid import
-    - 71132: no export no import grid
-
-    By https://github.com/foundnobetter/ha-blueprints
+    By / Von https://github.com/foundnobetter/ha-blueprints
   domain: automation
   source_url: https://raw.githubusercontent.com/foundnobetter/ha-blueprints/main/blueprints/awtrix3-svitrix/grid_power.yaml
   input:
     awtrix:
-      name: AWTRIX / SVITRIX Device
-      description: Select your AWTRIX or SVITRIX LED display device(s) to show the grid data on
+      name: AWTRIX 3 / SVITRIX device / AWTRIX-3-/SVITRIX-Gerät
+      description: "EN: Select the AWTRIX 3 / SVITRIX display(s). DE: Wähle das/die AWTRIX-3-/SVITRIX-Display(s) aus."
       selector:
         device:
           filter:
@@ -30,8 +28,8 @@ blueprint:
               manufacturer: Blueforcer
           multiple: true
     grid_power_sensor:
-      name: Grid Power Sensor
-      description: Choose the Home Assistant sensor that measures your current grid power flow (positive = export to grid, negative = import from grid)
+      name: Grid power sensor / Netzleistungssensor
+      description: "EN: Sensor for grid power (positive = import, negative = export). DE: Sensor für die Netzleistung (positiv = Bezug, negativ = Einspeisung)."
       selector:
         entity:
           filter:
@@ -40,8 +38,8 @@ blueprint:
           multiple: false
           reorder: false
     threshold_tolerance:
-      name: Neutral Threshold (W)
-      description: "Tolerance range around 0 W. Values between -Tolerance and +Tolerance are shown as neutral (white). Default: 20W"
+      name: Neutral threshold / Neutralbereich (W)
+      description: "EN: Values within +/- this range around 0 W are neutral. Default: 20 W. DE: Werte innerhalb dieses +/- Bereichs um 0 W gelten als neutral. Standard: 20 W."
       default: 20
       selector:
         number:
@@ -51,8 +49,8 @@ blueprint:
           mode: slider
           step: 1.0
     app_position:
-      name: Display position
-      description: Position in the display rotation cycle (1-20). Leave at 0 for automatic positioning
+      name: Display position / Displayposition
+      description: "EN: Position in the display rotation cycle; 0 means automatic. DE: Position in der Displayrotation; 0 bedeutet automatisch."
       default: 0
       selector:
         number:

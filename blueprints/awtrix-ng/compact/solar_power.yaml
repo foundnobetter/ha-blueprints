@@ -1,37 +1,35 @@
 # Based on: https://github.com/blueforcer/flows_blueprints/blob/main/flows/flow_qRWNolZn5X4w.yaml
 blueprint:
-  name: Solar Power Monitor (AWTRIX NG)
+  name: Solar Power Monitor (AWTRIX NG) / Solarleistungsanzeige V1.0
   description: |
-    Shows the current solar production on an AWTRIX NG display (Ulanzi TC001 or compatible)
-    as the pushed app `solar_power`. Not compatible with AWTRIX 3 / SVITRIX.
+    Version / Version: V1.0
 
-    **Display**
-    Production in W (kW above 1000 W), with icon and text color by production:
+    EN: Shows solar production in W (in kW above 1000 W) as the AWTRIX NG
+    pushed app `solar_power`. The icon and text color change with production:
+    `solar-roof-high` (green), `solar-roof-mid` (yellow), `solar-roof-low`
+    (orange), or `solar-roof-night` (gray at 0 W). You can hide the app at 0 W
+    or during a night-time window. Install all four case-sensitive icons from
+    the AWTRIX Hub before creating the automation. Updates happen on sensor
+    changes and every five minutes; the app expires after six minutes without
+    an update. AWTRIX NG only; not compatible with AWTRIX 3 / SVITRIX.
 
-    | Production | Icon | Color |
-    |---|---|---|
-    | above high threshold | `solar-roof-high` | green |
-    | above low threshold | `solar-roof-mid` | yellow |
-    | above 0 W | `solar-roof-low` | orange |
-    | 0 W | `solar-roof-night` | gray |
+    DE: Zeigt die Solarleistung in W (ab 1000 W in kW) als AWTRIX-NG-App
+    `solar_power` an. Icon und Textfarbe richten sich nach der Leistung:
+    `solar-roof-high` (grün), `solar-roof-mid` (gelb), `solar-roof-low`
+    (orange) oder bei 0 W `solar-roof-night` (grau). Die App kann bei 0 W oder
+    während eines Nachtzeitraums ausgeblendet werden. Installiere vor dem
+    Erstellen der Automation alle vier groß-/kleinschreibungssensitiven Icons
+    aus dem AWTRIX Hub. Aktualisiert wird bei Sensoränderungen und alle fünf
+    Minuten; ohne Aktualisierung läuft die App nach sechs Minuten ab.
+    Ausschließlich für AWTRIX NG, nicht für AWTRIX 3 / SVITRIX.
 
-    Optional: remove the app at 0 W or during a night window.
-
-    **Setup**
-    1. AWTRIX NG with MQTT and Home Assistant discovery enabled.
-    2. Install the four animated icons from the AWTRIX Hub (https://awtrix.de/icons, search `solar-roof`, **Send to AWTRIX**).
-       The names are fixed: `solar-roof-high`, `solar-roof-mid`, `solar-roof-low`, `solar-roof-night`.
-    3. Set the app order once on the display (app name: `solar_power`).
-
-    The app is updated on every sensor change and every 5 minutes, and disappears after 6 minutes without an update.
-
-    By https://github.com/foundnobetter/ha-blueprints
+    By / Von https://github.com/foundnobetter/ha-blueprints
   domain: automation
   source_url: https://raw.githubusercontent.com/foundnobetter/ha-blueprints/main/blueprints/awtrix-ng/compact/solar_power.yaml
   input:
     awtrix:
-      name: AWTRIX NG Device
-      description: AWTRIX NG display(s)
+      name: AWTRIX NG device / AWTRIX-NG-Gerät
+      description: "EN: Select the AWTRIX NG display(s). DE: Wähle das/die AWTRIX-NG-Display(s) aus."
       selector:
         device:
           filter:
@@ -39,8 +37,8 @@ blueprint:
               manufacturer: Blueforcer
           multiple: true
     power_source:
-      name: Power Sensor
-      description: Current solar production in watts
+      name: Solar power sensor / Solarleistungssensor
+      description: "EN: Current solar production in watts. DE: Aktuelle Solarerzeugung in Watt."
       selector:
         entity:
           filter:
@@ -49,8 +47,8 @@ blueprint:
           multiple: false
           reorder: false
     threshold_high:
-      name: High Production Threshold (W)
-      description: Above this value = high production (green). Default 400 W
+      name: High production threshold / Schwelle für hohe Leistung (W)
+      description: "EN: Above this value is high production (green). Default: 400 W. DE: Oberhalb dieses Werts gilt die Leistung als hoch (grün). Standard: 400 W."
       default: 400
       selector:
         number:
@@ -60,8 +58,8 @@ blueprint:
           mode: slider
           step: 1.0
     threshold_low:
-      name: Low Production Threshold (W)
-      description: Up to this value = low production (orange), above it = medium (yellow). Default 100 W
+      name: Low production threshold / Schwelle für niedrige Leistung (W)
+      description: "EN: Up to this value is low (orange), above it is medium (yellow). Default: 100 W. DE: Bis zu diesem Wert ist die Leistung niedrig (orange), darüber mittel (gelb). Standard: 100 W."
       default: 100
       selector:
         number:
@@ -71,26 +69,26 @@ blueprint:
           mode: slider
           step: 1.0
     skip_if_zero_watts:
-      name: Hide when no solar production
-      description: Remove the app while production is 0 W
+      name: Hide at 0 W / Bei 0 W ausblenden
+      description: "EN: Remove the app while production is 0 W. DE: App bei einer Solarleistung von 0 W entfernen."
       default: false
       selector:
         boolean: {}
     skip_during_night_hours:
-      name: Hide during night time
-      description: Remove the app during the night window below
+      name: Hide during night hours / Nachts ausblenden
+      description: "EN: Remove the app during the time range below. DE: App während des unten eingestellten Nachtzeitraums entfernen."
       default: false
       selector:
         boolean: {}
     night_starts_after_time:
-      name: Night starts at
-      description: Start of the night window, e.g. 22:00. The window may cross midnight. Start = end disables it
+      name: Night starts / Nacht beginnt
+      description: "EN: Start of the hide window, e.g. 22:00. It may cross midnight; equal start and end disables it. DE: Beginn des Ausblendzeitraums, z. B. 22:00. Er darf über Mitternacht gehen; gleiche Start- und Endzeit deaktiviert ihn."
       default: "00:00:00"
       selector:
         time: {}
     night_ends_after_time:
-      name: Night ends at
-      description: End of the night window, e.g. 06:00
+      name: Night ends / Nacht endet
+      description: "EN: End of the hide window, e.g. 06:00. DE: Ende des Ausblendzeitraums, z. B. 06:00."
       default: "00:00:00"
       selector:
         time: {}

@@ -1,5 +1,7 @@
 # AWTRIX NG Blueprints for TC002
 
+## English
+
 The TC002 layout uses **52 × 16 pixels (832 pixels total)**. AWTRIX NG layouts
 and drawing commands address this full grid directly. The energy dashboard has
 no quadrant dividers or scrolling text: the house fills the center, the battery
@@ -13,9 +15,9 @@ is at lower left, and the power pole is at right.
 
 ## Home Energy Dashboard
 
-Current version: **V0.6**
+Current version: **V1.0**
 
-[![Import Home Energy Dashboard V0.6](https://img.shields.io/badge/Import-Energy%20Dashboard%20V0.6-blue?style=flat-square)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Ffoundnobetter%2Fha-blueprints%2Fmain%2Fblueprints%2Fawtrix-ng%2Ftc002%2Fenergy_dashboard.yaml)
+[![Import Home Energy Dashboard V1.0](https://img.shields.io/badge/Import-Energy%20Dashboard%20V1.0-blue?style=flat-square)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Ffoundnobetter%2Fha-blueprints%2Fmain%2Fblueprints%2Fawtrix-ng%2Ftc002%2Fenergy_dashboard.yaml)
 
 Select the TC002 and the four sensors:
 
@@ -64,3 +66,85 @@ No icon downloads are needed. The pushed app is named `energy_dashboard`;
 arrange it in the rotation from the TC002's web UI if you want to change its
 position. See AWTRIX NG's native [TC002 layout
 documentation](https://blueforcer.github.io/awtrix-ng/tc002/guides/layouts/).
+
+## Deutsch
+
+Das TC002-Layout nutzt **52 × 16 Pixel (832 Pixel insgesamt)**. AWTRIX NG
+zeichnet direkt auf diesem vollständigen Raster. Das Energie-Dashboard hat
+keine Quadrantentrenner und keinen laufenden Text: Das Haus steht mittig, die
+Batterie links unten und der Strommast rechts.
+
+### Voraussetzungen
+
+- Home Assistant mit MQTT-Integration und eingerichtetem Standort für `sun.sun`.
+- Ulanzi TC002 mit AWTRIX NG, verbunden mit demselben MQTT-Broker wie
+  Home Assistant. Home-Assistant-Discovery muss in AWTRIX NG aktiviert sein.
+- Sensoren für Solarleistung, Netzleistung, Batteriestand und
+  Batterieleistung.
+
+### Installation
+
+1. Klicke auf **Import Home Energy Dashboard V1.0** und bestätige den Import
+   in Home Assistant.
+2. Erstelle eine Automation aus dem Blueprint.
+3. Wähle den TC002 und die vier Sensoren aus. Die Bedeutung und die
+   Vorzeichen der Sensoren stehen direkt unter den Eingabefeldern.
+4. Prüfe, dass alle Leistungssensoren Watt melden und dass Netz- sowie
+   Batterieleistung die unten beschriebenen Vorzeichen verwenden.
+5. Speichere und aktiviere die Automation. Die App heißt `energy_dashboard`.
+   Ihre Position kannst du in der Weboberfläche des TC002 in der Rotation
+   einstellen.
+
+Zusätzliche Icons müssen nicht installiert werden.
+
+### Sensoren und Hausverbrauch
+
+Der Hausverbrauch wird berechnet als **PV-Leistung + Netzleistung -
+Batterieleistung**. Für diesen Wert müssen PV-, Netz- und Batterieleistung
+gültige Zahlenwerte liefern. Fehlt einer dieser Werte oder ist er ungültig,
+erscheint `--`. Der Batteriestand ist nur für die Batterieanzeige vorgesehen
+und geht nicht in die Rechnung ein.
+
+- **Solarleistung (W):** aktuelle PV-Erzeugung. Negative Werte werden als
+  positive behandelt. Für den Hausverbrauch zusammen mit Netz- und
+  Batterieleistung erforderlich.
+- **Netzleistung (W):** positiv bedeutet Strombezug, negativ bedeutet
+  Einspeisung. Zusammen mit PV- und Batterieleistung für den Hausverbrauch
+  erforderlich.
+- **Batteriestand (%):** Ladezustand, auf 0 bis 100 % begrenzt. Steuert nur
+  Füllstand, Farbe und Prozentzahl der Batterie.
+- **Batterieleistung (W):** positiv bedeutet Laden, negativ bedeutet
+  Entladen. Zusammen mit PV- und Netzleistung für den Hausverbrauch
+  erforderlich; steuert außerdem die Animation des Batteriestroms.
+
+Die vier Werte stehen in zwei Zeilen: PV und Hausverbrauch oben,
+Batterieprozent und Netzleistung darunter. Bei 0 W ist der PV-Wert linksbündig
+am Batterieprozent ausgerichtet. Bei Solarerzeugung bleibt er in demselben
+festen Feld und rückt nach links, wenn der Wert länger ist. Der
+Hausverbrauch steht über dem Netzwert. Netzlinie und bewegte Netzpixel liegen
+auf derselben Höhe wie die Batterie. Die Werte laufen nicht durch.
+
+### Anzeige und Animation
+
+Bei 0 W erscheint ein Mond. Mit steigender Erzeugung geht eine orange Sonne
+stufenweise auf; ab der oberen Schwelle erscheint sie vollständig gelb.
+Standardwerte sind 1000 W für die mittlere und 10000 W für die volle
+Sonnenstufe. Lichtpunkte bewegen sich über die nach links geneigten dunklen
+Dachmodule.
+
+Die Batterie füllt sich entsprechend dem Ladezustand und ist unter 25 % rot,
+von 25 bis 59 % gelb und ab 60 % grün. Netzbezug wird korallfarben,
+Einspeisung grün dargestellt. Batteriestrom wird beim Laden grün und beim
+Entladen gelb animiert.
+
+Haus, Fenster, Tür, Mast und Gras wechseln abhängig von der Sonnenhöhe in
+Home Assistant zwischen Tages-, Dämmerungs- und Nachtfarben. Der TC002 besitzt
+keinen Umgebungslichtsensor. Die beiden 2×2-Fenster wechseln alle sieben
+Sekunden zwischen linkem Fenster, rechtem Fenster, beiden Fenstern und
+ausgeschalteten Fenstern. Nachts leuchten die Fenster etwas heller. Wenn beide
+Fenster aus sind, zeigt ein schwaches warmes Pixel Licht im Flur an.
+
+Die Werte werden bei Sensoränderungen aktualisiert; eine Aktualisierung pro
+Sekunde steuert die Animation. Ohne Aktualisierung läuft die App nach
+10 Sekunden ab. Weitere technische Informationen zum TC002-Raster stehen in
+der offiziellen [AWTRIX-NG-Layout-Dokumentation](https://blueforcer.github.io/awtrix-ng/tc002/guides/layouts/).

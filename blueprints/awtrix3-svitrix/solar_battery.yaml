@@ -1,36 +1,30 @@
 blueprint:
-  name: Solar Battery Status (Awtrix3)
+  name: Solar Battery Status (AWTRIX 3 / SVITRIX) / Batteriestatus V1.0
   description: |
-    Displays the battery charge level of your solar battery on Ulanzi TC001 and
-    compatible LED display with AWTRIX / SVITRIX firmware.
+    Version / Version: V1.0
 
-    Shows battery percentage with color-coded text and icons.
-    Progress bar color optionally shows charge / discharge state based on power sensor.
+    EN: Shows battery charge percentage on an AWTRIX 3 / SVITRIX display.
+    Icons 6358, 6356 and 6354 must be installed on the display. The icon and
+    text color show high, medium or low charge according to the thresholds.
+    An optional battery-power sensor changes the progress-bar color: green
+    while charging, orange while discharging and white while idle. Without
+    that sensor, the bar uses the charge-level color.
 
-    **Battery state text colors**
-    - Green  🟢: High charge (above high threshold)
-    - Yellow 🟡: Medium charge (between high and low threshold)
-    - Red    🔴: Low charge (below low threshold)
+    DE: Zeigt den Batterieladestand in Prozent auf einem AWTRIX-3-/SVITRIX-
+    Display an. Die Icons 6358, 6356 und 6354 müssen auf dem Display installiert
+    sein. Icon und Textfarbe zeigen anhand der Schwellenwerte einen hohen,
+    mittleren oder niedrigen Ladestand. Ein optionaler Batterieleistungssensor
+    ändert die Farbe des Fortschrittsbalkens: grün beim Laden, orange beim
+    Entladen und weiß im Ruhezustand. Ohne diesen Sensor übernimmt der Balken
+    die Farbe des Ladestands.
 
-    **Progress bar power color behavior**
-    If a battery power sensor is not configured, the progress bar uses the same color as the battery state text.
-    If a battery power sensor is configured, the progress bar color indicates charging/discharging state:
-    - Green  🟢: Charging (power > tolerance)
-    - Orange 🟠: Discharging (power < -tolerance)
-    - White  ⚪: Idle / near zero power
-
-    **Required display icons**
-    - 6358: battery full
-    - 6356: battery medium
-    - 6354: battery empty
-
-    By https://github.com/foundnobetter/ha-blueprints
+    By / Von https://github.com/foundnobetter/ha-blueprints
   domain: automation
   source_url: https://raw.githubusercontent.com/foundnobetter/ha-blueprints/main/blueprints/awtrix3-svitrix/solar_battery.yaml
   input:
     awtrix:
-      name: AWTRIX / SVITRIX Device
-      description: Select your AWTRIX or SVITRIX LED display device(s) to show the battery data on
+      name: AWTRIX 3 / SVITRIX device / AWTRIX-3-/SVITRIX-Gerät
+      description: "EN: Select the AWTRIX 3 / SVITRIX display(s). DE: Wähle das/die AWTRIX-3-/SVITRIX-Display(s) aus."
       selector:
         device:
           filter:
@@ -38,8 +32,8 @@ blueprint:
               manufacturer: Blueforcer
           multiple: true
     battery_sensor:
-      name: Battery Level Sensor
-      description: Choose the Home Assistant sensor that measures your battery charge level (in percent)
+      name: Battery level sensor / Batteriestandssensor
+      description: "EN: Sensor measuring battery charge in percent. DE: Sensor für den Batterieladestand in Prozent."
       selector:
         entity:
           filter:
@@ -47,8 +41,8 @@ blueprint:
                 - sensor
           multiple: false
     battery_power_sensor:
-      name: Battery Power Sensor
-      description: Optional sensor for battery charge/discharge power. Positive = charging, negative = discharging. Used to color the progress bar symbolically.
+      name: Battery power sensor / Batterieleistungssensor
+      description: "EN: Optional sensor for charge/discharge power. Positive = charging, negative = discharging; controls the progress-bar color. DE: Optionaler Sensor für Lade-/Entladeleistung. Positiv = Laden, negativ = Entladen; bestimmt die Farbe des Fortschrittsbalkens."
       default: null
       selector:
         entity:
@@ -57,8 +51,8 @@ blueprint:
                 - sensor
           multiple: false
     power_tolerance:
-      name: Power Tolerance (W)
-      description: Treats values within ±this range as neutral power (no charging/discharging).
+      name: Power tolerance / Leistungstoleranz (W)
+      description: "EN: Values within +/- this range count as idle. DE: Werte innerhalb dieses +/- Bereichs gelten als inaktiv."
       default: 5
       selector:
         number:
@@ -68,8 +62,8 @@ blueprint:
           mode: slider
           step: 1
     threshold_high:
-      name: High Charge Threshold (%)
-      description: "Battery level above this percentage = green icon (good charge). Between this and low threshold = yellow. Default: 50%"
+      name: High charge threshold / Schwelle für hohen Ladestand (%)
+      description: "EN: Above this percentage is high charge (green); between thresholds is medium (yellow). Default: 50%. DE: Oberhalb dieses Prozentwerts gilt der Ladestand als hoch (grün), zwischen den Schwellen als mittel (gelb). Standard: 50 %."
       default: 50
       selector:
         number:
@@ -79,8 +73,8 @@ blueprint:
           mode: slider
           step: 1
     threshold_low:
-      name: Low Charge Threshold (%)
-      description: "Battery level below this percentage = red icon (low charge). Above this but below high threshold = yellow. Default: 20%"
+      name: Low charge threshold / Schwelle für niedrigen Ladestand (%)
+      description: "EN: Below this percentage is low charge (red); above it but below the high threshold is medium (yellow). Default: 20%. DE: Unterhalb dieses Prozentwerts gilt der Ladestand als niedrig (rot), darüber bis zur hohen Schwelle als mittel (gelb). Standard: 20 %."
       default: 20
       selector:
         number:
@@ -90,8 +84,8 @@ blueprint:
           mode: slider
           step: 1
     app_position:
-      name: Display position
-      description: Position in the display rotation cycle (1-20). Leave at 0 for automatic positioning
+      name: Display position / Displayposition
+      description: "EN: Position in the display rotation cycle; 0 means automatic. DE: Position in der Displayrotation; 0 bedeutet automatisch."
       default: 0
       selector:
         number:

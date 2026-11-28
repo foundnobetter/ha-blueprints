@@ -1,44 +1,74 @@
 blueprint:
-  name: Home Energy Dashboard (AWTRIX NG TC002) V0.6
+  name: Home Energy Dashboard (AWTRIX NG TC002) / Energie-Dashboard V1.0
   description: |
-    Version: V0.6
+    Version / Version: V1.0
 
-    A full-resolution energy illustration for the Ulanzi TC002 running AWTRIX
-    NG, using its 52 x 16 pixel layout. The centered house has solar panels on
-    its upper-left roof, the battery at lower left and the grid pole at right.
-    House, windows, door, pole and grass change tone with Home Assistant's sun
-    elevation. The windows cycle through left, right, both and off, seven
-    seconds per state; a dim hall light appears behind the door when both
-    windows are off. At zero solar production, a moon appears; otherwise the
-    sun rises in stages and animated pixels move across the panels.
+    EN: A full-resolution energy illustration for the Ulanzi TC002 running
+    AWTRIX NG, using its 52 x 16 pixel layout. The centered house has solar
+    panels angled left toward the sun or moon at upper left, the battery at
+    lower left and the grid pole at right. House, windows, door, pole and grass
+    change tone with Home Assistant's sun elevation. The windows cycle through
+    left, right, both and off, seven seconds per state; a dim hall light appears
+    behind the door when both windows are off. At zero solar production, a moon
+    appears; otherwise the sun rises in stages and animated pixels move left
+    across the panels.
 
-    The value at upper right is calculated as PV + grid - battery power. PV,
-    grid and battery power sensors must all be valid for this value; otherwise
-    it shows --. The battery percentage sensor is only used for the battery
+    House consumption at upper right is calculated as PV + grid - battery
+    power. Valid PV, grid and battery power readings are all required;
+    otherwise it shows --. Battery percentage is used only for the battery
     graphic and percentage. There are no quadrant dividers or scrolling text.
 
-    **Sensor conventions**
+    EN sensor conventions:
     - Solar power: production in watts; negative values are treated as positive.
-      Required with the grid and battery power sensors for house consumption.
+      Required with grid and battery power to calculate house consumption.
     - Grid power: watts; positive = import, negative = export. Required with PV
-      and battery power for house consumption.
+      and battery power to calculate house consumption.
     - Battery level: state of charge in percent (clamped to 0-100%); not used
       in the house-consumption calculation.
-    - Battery power: positive = charging, negative = discharging. Optional for
-      battery-flow animation, required with PV and grid power for consumption.
+    - Battery power: positive = charging, negative = discharging. Required with
+      PV and grid power for consumption; also drives battery-flow animation.
 
-    No custom icons are required. The dashboard updates on sensor changes and
-    once per second for the animations. Daylight follows the configured Home
-    Assistant location via sun.sun; the TC002 has no ambient-light sensor.
-    The app expires after 10 seconds without an update.
+    DE: Das Energie-Dashboard nutzt die volle Auflösung des Ulanzi TC002 mit
+    AWTRIX NG: 52 x 16 Pixel. Die Solarmodule am Hausdach sind nach links zur
+    Sonne oder zum Mond links oben geneigt. Die Batterie steht links unten, der
+    Strommast rechts. Haus, Fenster, Tür, Mast und Gras wechseln ihre Farben
+    passend zur Sonnenhöhe in Home Assistant. Die Fenster leuchten abwechselnd
+    links, rechts, beide oder gar nicht; jede Phase dauert sieben Sekunden.
+    Sind beide Fenster aus, leuchtet hinter der Haustür ein schwaches Flurlicht.
+    Bei 0 W erscheint der Mond, sonst geht die Sonne stufenweise auf und
+    animierte Lichtpunkte bewegen sich nach links über die Module.
 
-    By https://github.com/foundnobetter/ha-blueprints
+    Der Hausverbrauch oben rechts wird als PV + Netz - Batterieleistung
+    berechnet. Dafür müssen gültige PV-, Netz- und Batterieleistungswerte
+    vorhanden sein; andernfalls erscheint --. Der Batterie-Ladestand wird nur
+    für Grafik und Prozentwert verwendet und nicht in die Berechnung einbezogen.
+    Es gibt keine Quadrantentrenner und keinen laufenden Text.
+
+    DE Sensorkonventionen:
+    - Solarleistung: Erzeugung in Watt; negative Werte werden als positiv
+      behandelt. Für den Hausverbrauch zusammen mit Netz- und Batterieleistung
+      erforderlich.
+    - Netzleistung: Watt; positiv = Netzbezug, negativ = Einspeisung. Für den
+      Hausverbrauch zusammen mit PV- und Batterieleistung erforderlich.
+    - Batteriestand: Ladezustand in Prozent (auf 0-100 % begrenzt); wird nicht
+      für die Berechnung des Hausverbrauchs verwendet.
+    - Batterieleistung: positiv = Laden, negativ = Entladen. Für den
+      Hausverbrauch zusammen mit PV- und Netzleistung erforderlich; steuert
+      außerdem die Animation des Batteriestroms.
+
+    Es sind keine zusätzlichen Icons erforderlich. Aktualisiert wird bei
+    Sensoränderungen und jede Sekunde für Animationen. Tageslicht richtet sich
+    nach dem Standort in Home Assistant und dem Sensor sun.sun; der TC002 hat
+    keinen Umgebungslichtsensor. Ohne Aktualisierung läuft die App nach
+    10 Sekunden ab.
+
+    By / Von https://github.com/foundnobetter/ha-blueprints
   domain: automation
   source_url: https://raw.githubusercontent.com/foundnobetter/ha-blueprints/main/blueprints/awtrix-ng/tc002/energy_dashboard.yaml
   input:
     awtrix:
-      name: AWTRIX NG TC002
-      description: Select the TC002 running AWTRIX NG
+      name: AWTRIX NG TC002 / TC002 mit AWTRIX NG
+      description: "EN: Select the TC002 running AWTRIX NG. DE: Wähle den TC002 mit AWTRIX NG."
       selector:
         device:
           filter:
@@ -46,8 +76,8 @@ blueprint:
               manufacturer: Blueforcer
           multiple: true
     solar_power_sensor:
-      name: Solar power sensor
-      description: Current solar production in W. Used for the solar display; required with grid and battery power to calculate house consumption.
+      name: Solar power sensor / Solarleistungssensor
+      description: "EN: Current solar production in W. Required with grid and battery power for house consumption. DE: Aktuelle Solarerzeugung in W. Zusammen mit Netz- und Batterieleistung für den Hausverbrauch erforderlich."
       selector:
         entity:
           filter:
@@ -55,8 +85,8 @@ blueprint:
                 - sensor
           multiple: false
     grid_power_sensor:
-      name: Grid power sensor
-      description: Grid power in W (positive = import, negative = export). Required with PV and battery power to calculate house consumption.
+      name: Grid power sensor / Netzleistungssensor
+      description: "EN: Grid power in W (positive = import, negative = export). Required with PV and battery power for house consumption. DE: Netzleistung in W (positiv = Bezug, negativ = Einspeisung). Zusammen mit PV- und Batterieleistung für den Hausverbrauch erforderlich."
       selector:
         entity:
           filter:
@@ -64,8 +94,8 @@ blueprint:
                 - sensor
           multiple: false
     battery_level_sensor:
-      name: Battery level sensor
-      description: Battery state of charge in percent; used for the battery fill, color and percentage only, not for house-consumption calculation.
+      name: Battery level sensor / Batteriestandssensor
+      description: "EN: Battery charge in percent; used only for the battery graphic and percentage, not house consumption. DE: Ladezustand der Batterie in Prozent; nur für Grafik und Prozentwert, nicht für den Hausverbrauch."
       selector:
         entity:
           filter:
@@ -73,8 +103,8 @@ blueprint:
                 - sensor
           multiple: false
     battery_power_sensor:
-      name: Battery power sensor
-      description: Optional for battery-flow animation. Positive = charging, negative = discharging. Required with PV and grid power to calculate house consumption.
+      name: Battery power sensor / Batterieleistungssensor
+      description: "EN: Positive = charging, negative = discharging. Required with PV and grid power for house consumption; also animates battery flow. DE: Positiv = Laden, negativ = Entladen. Zusammen mit PV- und Netzleistung für den Hausverbrauch erforderlich; steuert auch den Batteriestrom."
       default: null
       selector:
         entity:
@@ -83,8 +113,8 @@ blueprint:
                 - sensor
           multiple: false
     threshold_high:
-      name: Full sun threshold (W)
-      description: At or above this production, the sun is full and yellow
+      name: Full sun threshold / Schwelle für volle Sonne (W)
+      description: "EN: At or above this production, the sun is full and yellow. DE: Ab dieser Leistung erscheint die Sonne vollständig und gelb."
       default: 10000
       selector:
         number:
@@ -94,8 +124,8 @@ blueprint:
           mode: slider
           step: 100
     threshold_low:
-      name: Rising sun threshold (W)
-      description: At or above this production, the orange rising sun moves to its middle stage
+      name: Rising sun threshold / Schwelle für aufgehende Sonne (W)
+      description: "EN: At or above this production, the orange rising sun moves to its middle stage. DE: Ab dieser Leistung erreicht die orange aufgehende Sonne ihre mittlere Stufe."
       default: 1000
       selector:
         number:
@@ -105,8 +135,8 @@ blueprint:
           mode: slider
           step: 100
     grid_tolerance:
-      name: Grid neutral range (W)
-      description: Grid values within +/- this range are shown as neutral
+      name: Grid neutral range / Neutralbereich des Netzes (W)
+      description: "EN: Grid values within +/- this range are shown as neutral. DE: Netzwerte innerhalb dieses +/- Bereichs gelten als neutral."
       default: 20
       selector:
         number:
@@ -116,8 +146,8 @@ blueprint:
           mode: slider
           step: 1
     battery_power_tolerance:
-      name: Battery power idle range (W)
-      description: Battery power within +/- this range is shown as idle
+      name: Battery power idle range / Ruhebereich der Batterieleistung (W)
+      description: "EN: Battery power within +/- this range is shown as idle. DE: Batterieleistung innerhalb dieses +/- Bereichs gilt als inaktiv."
       default: 5
       selector:
         number:
@@ -274,9 +304,9 @@ variables:
       {%- set motion.commands = motion.commands + [['circleFill', 2, 3, 2, solar_color], ['line', 2, 0, 2, 0, solar_color], ['line', 0, 3, 0, 3, solar_color], ['line', 4, 3, 4, 3, solar_color], ['pixel', 1, 1, solar_color], ['pixel', 3, 1, solar_color]] %}
     {%- endif %}
     {%- if solar_valid and solar_watts > 0 %}
-      {%- set panel_cells = [(27, 1), (28, 2), (29, 3), (30, 4)] %}
+      {%- set panel_cells = [(27, 1), (26, 2), (25, 3), (24, 4)] %}
       {%- for offset in [0, 2, 4] %}
-        {%- set point = 3 - ((phase + offset) % 4) %}
+        {%- set point = (phase + offset) % 4 %}
         {%- set cell = panel_cells[point] %}
         {%- set motion.commands = motion.commands + [['pixel', cell[0], cell[1], solar_color]] %}
       {%- endfor %}
@@ -338,12 +368,12 @@ variables:
               ["line", 28, 0, 34, 5, house_outline],
               ["rectFill", 23, 5, 10, 11, house_color],
               ["rect", 23, 5, 10, 11, house_outline],
-              ["line", 27, 1, 30, 4, "#252E39"],
-              ["line", 29, 1, 32, 4, "#252E39"],
+              ["line", 27, 1, 24, 4, "#252E39"],
+              ["line", 29, 1, 26, 4, "#252E39"],
               ["line", 27, 1, 29, 1, "#3A4653"],
-              ["line", 28, 2, 30, 2, "#3A4653"],
-              ["line", 29, 3, 31, 3, "#3A4653"],
-              ["line", 30, 4, 32, 4, "#3A4653"],
+              ["line", 26, 2, 28, 2, "#3A4653"],
+              ["line", 25, 3, 27, 3, "#3A4653"],
+              ["line", 24, 4, 26, 4, "#3A4653"],
               ["rectFill", 24, 8, 2, 2, window_base_color],
               ["rectFill", 30, 8, 2, 2, window_base_color],
               ["rectFill", 27, 11, 2, 5, door_color],

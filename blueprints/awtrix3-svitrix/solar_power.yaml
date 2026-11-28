@@ -1,53 +1,51 @@
 # Based on: https://github.com/blueforcer/flows_blueprints/blob/main/flows/flow_qRWNolZn5X4w.yaml
 blueprint:
-  name: Solar Power Monitor (AWTRIX NG)
+  name: Solar Power Monitor (AWTRIX 3 / SVITRIX) / Solarleistungsanzeige V1.0
   description: |
-    Shows the current solar power production on an Ulanzi TC001 (or compatible
-    LED matrix) running **AWTRIX NG**, as a pushed app named `solar_power`.
+    Version: V1.0
 
-    Not compatible with AWTRIX 3 / SVITRIX (different MQTT topic and payload keys).
+    EN: Shows solar production on an AWTRIX 3 / SVITRIX display as the custom
+    app `solar_power`. Power is shown in W, or in kW above 1000 W. High
+    production uses green icon 54156, medium uses white icon 50557, and low or
+    zero production uses orange icon 50546. The default thresholds are 400 W
+    and 100 W. The app can optionally be hidden at 0 W or during a night-time
+    window. The time window may cross midnight; equal start and end times
+    disable the time filter.
 
-    ## What you see
-    Production in watts (W), or in kilowatts (kW) above 1000 W, with a color-coded text and an animated icon.
+    Requirements: AWTRIX 3 / SVITRIX connected to the same MQTT broker as Home
+    Assistant, and the three icon IDs installed on the display using its icon
+    downloader. The app updates when the sensor changes and every five minutes.
+    It expires after six minutes without an update. The app position can be set
+    in the display's rotation cycle; 0 leaves it automatic.
+    V1.0 corrects the previous file's AWTRIX NG topic. Re-import this blueprint
+    and create a new automation; the old automation cannot be reused.
 
-    | Production | Default icon | Text and panel color |
-    |---|---|---|
-    | above high threshold | `solar-roof-high` | green `#04fe04` |
-    | above low threshold | `solar-roof-mid` | yellow `#fffb00` |
-    | above 0 W | `solar-roof-low` | orange `#ff4e1a` |
-    | 0 W | `solar-roof-night` | gray `#aaaaaa` |
+    DE: Zeigt die Solarleistung auf einem AWTRIX-3-/SVITRIX-Display als
+    benutzerdefinierte App `solar_power` an. Die Leistung erscheint in W und
+    ab 1000 W in kW. Bei hoher Leistung wird das grüne Icon 54156, bei mittlerer
+    Leistung das weiße Icon 50557 und bei niedriger oder keiner Leistung das
+    orange Icon 50546 verwendet. Die Standardschwellen sind 400 W und 100 W.
+    Optional kann die App bei 0 W oder während eines Nachtzeitraums
+    ausgeblendet werden. Der Zeitraum darf über Mitternacht gehen; gleiche
+    Start- und Endzeiten deaktivieren den Zeitfilter.
 
-    The default icons are animated 8x8 GIFs: a yellow sun hinted in the top left corner
-    (constant strong yellow core, softly fading rays that are slightly weaker at mid and low)
-    and a solar panel strip in the status color on a white house (with a moving highlight).
-    At 0 W the icon shows a moon with four twinkling stars and a gray panel.
+    Voraussetzung: AWTRIX 3 / SVITRIX und Home Assistant sind mit demselben
+    MQTT-Broker verbunden. Installiere die drei Icon-IDs über den Icon-Downloader
+    des Displays. Die App wird bei Sensoränderungen und alle fünf Minuten
+    aktualisiert und läuft nach sechs Minuten ohne Aktualisierung ab. Die
+    Position in der Displayrotation kann festgelegt werden; 0 bedeutet
+    automatische Positionierung.
+    V1.0 korrigiert das bisherige AWTRIX-NG-Topic. Importiere diesen Blueprint
+    erneut und erstelle eine neue Automation; die alte Automation kann nicht
+    weiterverwendet werden.
 
-    Optionally the app is removed from the display while there is no production
-    or during night hours.
-
-    ## Requirements
-    - AWTRIX NG with MQTT enabled and Home Assistant discovery on (the device must provide the `mqtt_prefix` sensor).
-    - Four icons installed on the display (see below). Without them the text still shows, but the icon stays empty.
-
-    ## Install the icons (once)
-    The default icon names are `solar-roof-high`, `solar-roof-mid`, `solar-roof-low` and `solar-roof-night`.
-    1. Upload the four GIFs (`solar-roof-high.gif`, `solar-roof-mid.gif`, `solar-roof-low.gif`, `solar-roof-night.gif`) to `/ICONS` with the web UI file manager of your display.
-    2. Or use other icons: search https://awtrix.de/icons (sign in to the AWTRIX Hub, click **Send to AWTRIX**, or in the web UI **Icons -> Add -> Open icon gallery**) and enter their names in the four icon inputs.
-
-    The icon ID is the file name without extension and is case-sensitive. AWTRIX itself never downloads icons from the internet.
-
-    ## Good to know
-    - The app is updated on every change of the power sensor and every 5 minutes. It disappears from the display after 6 minutes without an update.
-    - **Night hours:** the window has to cross midnight (for example 20:00 to 06:00). Do not enable "Hide during night time" with the default times 00:00 to 00:00.
-    - **Display position:** not part of the payload in AWTRIX NG. Set the app order once on the display (web UI or `PUT /api/v1/apps/order`); the app name is `solar_power`.
-
-    By https://github.com/foundnobetter/ha-blueprints
+    By / Von https://github.com/foundnobetter/ha-blueprints
   domain: automation
   source_url: https://raw.githubusercontent.com/foundnobetter/ha-blueprints/main/blueprints/awtrix3-svitrix/solar_power.yaml
   input:
     awtrix:
-      name: AWTRIX NG Device
-      description: Select your AWTRIX NG device(s) to show the solar data on
+      name: AWTRIX 3 / SVITRIX device / AWTRIX-3-/SVITRIX-Gerät
+      description: "EN: Select the AWTRIX 3 / SVITRIX display(s). DE: Wähle das/die AWTRIX-3-/SVITRIX-Display(s) aus."
       selector:
         device:
           filter:
@@ -55,8 +53,8 @@ blueprint:
               manufacturer: Blueforcer
           multiple: true
     power_source:
-      name: Power Sensor
-      description: Choose the Home Assistant sensor that measures your current solar power production (in watts)
+      name: Solar power sensor / Solarleistungssensor
+      description: "EN: Sensor for current solar production in watts. DE: Sensor für die aktuelle Solarerzeugung in Watt."
       selector:
         entity:
           filter:
@@ -65,8 +63,8 @@ blueprint:
           multiple: false
           reorder: false
     threshold_high:
-      name: High Production Threshold (W)
-      description: "Solar power above this value = green (high production). Between this and the low threshold = yellow. Default: 400 W"
+      name: High production threshold / Schwelle für hohe Leistung (W)
+      description: "EN: Above this value, use the green high-production icon. Default: 400 W. DE: Oberhalb dieses Werts wird das grüne Icon für hohe Leistung verwendet. Standard: 400 W."
       default: 400
       selector:
         number:
@@ -76,8 +74,8 @@ blueprint:
           mode: slider
           step: 1.0
     threshold_low:
-      name: Low Production Threshold (W)
-      description: "Solar power below this value but above 0 W = orange (low production). 0 W = gray. Default: 100 W"
+      name: Low production threshold / Schwelle für niedrige Leistung (W)
+      description: "EN: At or below this value, use the low-production icon. Default: 100 W. DE: Bei oder unter diesem Wert wird das Icon für niedrige Leistung verwendet. Standard: 100 W."
       default: 100
       selector:
         number:
@@ -86,111 +84,98 @@ blueprint:
           unit_of_measurement: Watt
           mode: slider
           step: 1.0
-    icon_high:
-      name: "Icon: high production"
-      description: Icon name on the display (case-sensitive, file name without extension)
-      default: solar-roof-high
-      selector:
-        text: {}
-    icon_medium:
-      name: "Icon: medium production"
-      description: Icon name on the display (case-sensitive, file name without extension)
-      default: solar-roof-mid
-      selector:
-        text: {}
-    icon_low:
-      name: "Icon: low production"
-      description: Icon name on the display (case-sensitive, file name without extension)
-      default: solar-roof-low
-      selector:
-        text: {}
-    icon_none:
-      name: "Icon: no production"
-      description: Icon name on the display (case-sensitive, file name without extension)
-      default: solar-roof-night
-      selector:
-        text: {}
     skip_if_zero_watts:
-      name: Hide when no solar production
-      description: Remove the app from the display when solar production is 0 watts (e.g., at night or on cloudy days)
+      name: Hide at 0 W / Bei 0 W ausblenden
+      description: "EN: Remove the app when production is 0 W. DE: App bei einer Solarleistung von 0 W vom Display entfernen."
       default: false
       selector:
         boolean: {}
     skip_during_night_hours:
-      name: Hide during night time
-      description: Remove the app from the display during night hours (set the times below)
+      name: Hide during night hours / Nachts ausblenden
+      description: "EN: Remove the app during the time range below. DE: App während des unten eingestellten Nachtzeitraums entfernen."
       default: false
       selector:
         boolean: {}
     night_starts_after_time:
-      name: Night starts at
-      description: Time when night begins (solar data is hidden if enabled above). The window must cross midnight, e.g. 20:00 to 06:00
+      name: Night starts / Nacht beginnt
+      description: "EN: Start of the hide window, e.g. 20:00. It can cross midnight; equal start/end disables the filter. DE: Beginn des Ausblendzeitraums, z. B. 20:00. Er darf über Mitternacht gehen; gleiche Start-/Endzeit deaktiviert den Filter."
       default: "00:00:00"
       selector:
         time: {}
     night_ends_after_time:
-      name: Night ends at
-      description: Time when night ends (solar data shows again), e.g. 06:00
+      name: Night ends / Nacht endet
+      description: "EN: End of the hide window, e.g. 06:00. DE: Ende des Ausblendzeitraums, z. B. 06:00."
       default: "00:00:00"
       selector:
         time: {}
+    app_position:
+      name: Display position / Displayposition
+      description: "EN: Position in the rotation cycle; 0 means automatic. DE: Position in der Displayrotation; 0 bedeutet automatisch."
+      default: 0
+      selector:
+        number:
+          min: 0
+          max: 20
+          step: 1
 
 mode: single
 
 variables:
   device_ids: !input awtrix
   devices_topics: >-
-    {%- macro get_device_topic(device_id) %}
-      {%- set e = device_entities(device_id) | select('search','mqtt_prefix') | list %}
-      {{- states(e[0]) if e else 'unknown' }}
+    {%- macro get_device_topic(device_id) -%}
+      {%- set entities = device_entities(device_id) | select('search','device_topic') | list -%}
+      {{- states(entities[0]) if entities else 'unknown' -}}
     {%- endmacro %}
     {%- set ns = namespace(devices=[]) %}
     {%- for device_id in device_ids %}
       {%- set device = get_device_topic(device_id) | replace(' ','') | trim %}
-      {%- if device not in ['unknown','unavailable',''] %}
-        {%- set ns.devices = ns.devices + [ device ~ '/cmd/apps/pushed/solar_power'] %}
+      {%- if device not in ['unknown','unavailable','', 'None'] %}
+        {%- set ns.devices = ns.devices + [ device ~ '/custom/solar_power'] %}
       {%- endif %}
     {%- endfor %}
     {{ ns.devices }}
   power_sensor: !input power_source
-  power_level: "{{ states[power_sensor].state | int(0) | abs }}"
+  power_level: "{{ states(power_sensor) | int(0) | abs }}"
   threshold_low: !input threshold_low
   threshold_high: !input threshold_high
-  icon_high: !input icon_high
-  icon_medium: !input icon_medium
-  icon_low: !input icon_low
-  icon_none: !input icon_none
   skip_if_zero_watts: !input skip_if_zero_watts
   skip_during_night_hours: !input skip_during_night_hours
   night_start: !input night_starts_after_time
   night_end: !input night_ends_after_time
+  app_position: !input app_position
   hide_app: >-
-    {% set now_time = now().strftime("%H:%M") %}
-    {{ (skip_during_night_hours and ((now_time < night_end) or (now_time > night_start)))
-       or (skip_if_zero_watts and (power_level == 0)) }}
+    {%- set now_time = now().strftime("%H:%M:%S") -%}
+    {%- set night = night_start != night_end and ((now_time >= night_start or now_time < night_end) if night_start > night_end else (now_time >= night_start and now_time < night_end)) -%}
+    {{ (skip_during_night_hours and night) or (skip_if_zero_watts and power_level == 0) }}
   payload: >-
-    {%- set pl = states[power_sensor].state | int(0) | abs %}
+    {%- set pl = states(power_sensor) | int(0) | abs %}
     {%- set t_high = [threshold_high | float(0), threshold_low | float(0)] | max | int(0) | abs %}
     {%- set t_low = [threshold_high | float(0), threshold_low | float(0)] | min | int(0) | abs %}
     {%- if pl > t_high %}
-      {%- set icon = icon_high %}
+      {%- set icon = 54156 %}
       {%- set color = "#04fe04" %}
     {%- elif pl > t_low %}
-      {%- set icon = icon_medium %}
-      {%- set color = "#fffb00" %}
+      {%- set icon = 50557 %}
+      {%- set color = "#FCFEFC" %}
     {%- elif pl > 0 %}
-      {%- set icon = icon_low %}
+      {%- set icon = 50546 %}
       {%- set color = "#ff4e1a" %}
     {%- else %}
-      {%- set icon = icon_none %}
-      {%- set color = "#aaaaaa" %}
+      {%- set icon = 50546 %}
+      {%- set color = "#ff4e1a" %}
     {%- endif %}
     {%- if pl > 1000 %}
-      {%- set text = (pl | float(0) / 1000) | round(1) | string ~ "kW" %}
+      {%- set text = ((pl | float(0) / 1000) | round(1) | string) ~ " kW" %}
     {%- else %}
-      {%- set text = pl | round(0) | int | string ~ "W" %}
+      {%- set text = (pl | round(0) | int | string) ~ " W" %}
     {%- endif %}
-    {{ {"icon": icon | string, "text": text, "textColor": color, "lifetimeMs": 360000} | to_json }}
+    {%- if app_position > 0 %}
+      {%- set payload_obj = {"icon": icon | string, "text": text, "color": color, "lifetime": 360, "pos": app_position} %}
+    {%- else %}
+      {%- set payload_obj = {"icon": icon | string, "text": text, "color": color, "lifetime": 360} %}
+    {%- endif %}
+    {{ payload_obj | to_json }}
 
 triggers:
   - entity_id: !input power_source

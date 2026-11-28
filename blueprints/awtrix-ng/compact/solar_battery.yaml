@@ -1,30 +1,34 @@
 blueprint:
-  name: Solar Battery Status (AWTRIX NG)
+  name: Solar Battery Status (AWTRIX NG) / Batteriestatus V1.0
   description: |
-    Shows the battery charge level on an AWTRIX NG display (Ulanzi TC001 or compatible)
-    as the pushed app `solar_battery`. Not compatible with AWTRIX 3 / SVITRIX.
+    Version / Version: V1.0
 
-    **Display**
-    - Icon `bat00` ... `bat100` in 20 % steps (rounded to the nearest step).
-    - Text color from red to green by the same step.
-    - Progress bar with the exact charge level, in the text color.
-      With the optional power sensor: green = charging, orange = discharging, white = idle.
+    EN: Shows battery charge as the AWTRIX NG pushed app `solar_battery`.
+    The icon and text color change in rounded 20% steps; the progress bar
+    shows the exact percentage. Install the six case-sensitive icons
+    `bat00`, `bat20`, `bat40`, `bat60`, `bat80` and `bat100` from the AWTRIX
+    Hub. An optional battery-power sensor colors the bar green while charging,
+    orange while discharging and white while idle. AWTRIX NG only; not
+    compatible with AWTRIX 3 / SVITRIX. Updates happen on sensor changes and
+    every five minutes; the app expires after six minutes without an update.
 
-    **Setup**
-    1. AWTRIX NG with MQTT and Home Assistant discovery enabled.
-    2. Install the six icons from the AWTRIX Hub (https://awtrix.de/icons, search `bat`, **Send to AWTRIX**).
-       The names are fixed: `bat00`, `bat20`, `bat40`, `bat60`, `bat80`, `bat100`.
-    3. Set the app order once on the display (app name: `solar_battery`).
+    DE: Zeigt den Batterieladestand als AWTRIX-NG-App `solar_battery` an.
+    Icon und Textfarbe ändern sich in gerundeten 20-%-Schritten; der
+    Fortschrittsbalken zeigt den genauen Prozentwert. Installiere die sechs
+    groß-/kleinschreibungssensitiven Icons `bat00`, `bat20`, `bat40`, `bat60`,
+    `bat80` und `bat100` aus dem AWTRIX Hub. Ein optionaler
+    Batterieleistungssensor färbt den Balken beim Laden grün, beim Entladen
+    orange und im Ruhezustand weiß. Ausschließlich für AWTRIX NG, nicht für
+    AWTRIX 3 / SVITRIX. Aktualisiert wird bei Sensoränderungen und alle fünf
+    Minuten; ohne Aktualisierung läuft die App nach sechs Minuten ab.
 
-    The app is updated on every sensor change and every 5 minutes, and disappears after 6 minutes without an update.
-
-    By https://github.com/foundnobetter/ha-blueprints
+    By / Von https://github.com/foundnobetter/ha-blueprints
   domain: automation
   source_url: https://raw.githubusercontent.com/foundnobetter/ha-blueprints/main/blueprints/awtrix-ng/compact/solar_battery.yaml
   input:
     awtrix:
-      name: AWTRIX NG Device
-      description: AWTRIX NG display(s)
+      name: AWTRIX NG device / AWTRIX-NG-Gerät
+      description: "EN: Select the AWTRIX NG display(s). DE: Wähle das/die AWTRIX-NG-Display(s) aus."
       selector:
         device:
           filter:
@@ -32,8 +36,8 @@ blueprint:
               manufacturer: Blueforcer
           multiple: true
     battery_sensor:
-      name: Battery Level Sensor
-      description: Battery charge level in percent
+      name: Battery level sensor / Batteriestandssensor
+      description: "EN: Battery charge level in percent. DE: Batterieladestand in Prozent."
       selector:
         entity:
           filter:
@@ -41,8 +45,8 @@ blueprint:
                 - sensor
           multiple: false
     battery_power_sensor:
-      name: Battery Power Sensor
-      description: Optional. Battery power in watts (positive = charging, negative = discharging). Colors the progress bar.
+      name: Battery power sensor / Batterieleistungssensor
+      description: "EN: Optional. Power in watts (positive = charging, negative = discharging); colors the progress bar. DE: Optional. Leistung in Watt (positiv = Laden, negativ = Entladen); bestimmt die Farbe des Fortschrittsbalkens."
       default: null
       selector:
         entity:
@@ -51,8 +55,8 @@ blueprint:
                 - sensor
           multiple: false
     power_tolerance:
-      name: Power Tolerance (W)
-      description: Power within +/- this range counts as idle.
+      name: Power tolerance / Leistungstoleranz (W)
+      description: "EN: Power within +/- this range counts as idle. DE: Leistung innerhalb dieses +/- Bereichs gilt als inaktiv."
       default: 5
       selector:
         number:

@@ -1,36 +1,34 @@
 blueprint:
-  name: Grid Power Flow Monitor (AWTRIX NG)
+  name: Grid Power Flow Monitor (AWTRIX NG) / Netzleistungsanzeige V1.0
   description: |
-    Shows the current grid power flow on an AWTRIX NG display (Ulanzi TC001 or compatible)
-    as the pushed app `grid_power`. Not compatible with AWTRIX 3 / SVITRIX.
+    Version / Version: V1.0
 
-    **Display**
-    Grid power in W (kW above 1000 W). The icon animation shows the direction of the flow:
+    EN: Shows grid power in W (in kW above 1000 W) as the AWTRIX NG pushed app
+    `grid_power`. Animated icons show the flow direction: `grid-export` (green),
+    `grid-neutral` (white) and `grid-import` (orange). Install these three
+    case-sensitive icons from the AWTRIX Hub. The sensor must be positive for
+    import and negative for export; reverse the sign in a template sensor if
+    yours uses the opposite convention. AWTRIX NG only; not compatible with
+    AWTRIX 3 / SVITRIX. Updates happen on sensor changes and every 30 seconds;
+    the app expires after two minutes without an update.
 
-    | Grid power | Icon | Color |
-    |---|---|---|
-    | export (below -tolerance) | `grid-export` | green |
-    | neutral (within +/- tolerance) | `grid-neutral` | white |
-    | import (above +tolerance) | `grid-import` | orange |
+    DE: Zeigt die Netzleistung in W (ab 1000 W in kW) als AWTRIX-NG-App
+    `grid_power` an. Animierte Icons zeigen die Flussrichtung:
+    `grid-export` (grün), `grid-neutral` (weiß) und `grid-import` (orange).
+    Installiere diese drei groß-/kleinschreibungssensitiven Icons aus dem
+    AWTRIX Hub. Der Sensor muss bei Netzbezug positiv und bei Einspeisung
+    negativ sein. Falls dein Sensor das umgekehrt meldet, drehe das Vorzeichen
+    mit einem Template-Sensor um. Ausschließlich für AWTRIX NG, nicht für
+    AWTRIX 3 / SVITRIX. Aktualisiert wird bei Sensoränderungen und alle
+    30 Sekunden; ohne Aktualisierung läuft die App nach zwei Minuten ab.
 
-    The sensor must be positive for import and negative for export (feed-in).
-    If yours is the other way round, use a template sensor with the sign flipped.
-
-    **Setup**
-    1. AWTRIX NG with MQTT and Home Assistant discovery enabled.
-    2. Install the three animated icons from the AWTRIX Hub (https://awtrix.de/icons, search `grid`, **Send to AWTRIX**).
-       The names are fixed: `grid-export`, `grid-neutral`, `grid-import`.
-    3. Set the app order once on the display (app name: `grid_power`).
-
-    The app is updated on every sensor change and every 30 seconds, and disappears after 2 minutes without an update.
-
-    By https://github.com/foundnobetter/ha-blueprints
+    By / Von https://github.com/foundnobetter/ha-blueprints
   domain: automation
   source_url: https://raw.githubusercontent.com/foundnobetter/ha-blueprints/main/blueprints/awtrix-ng/compact/grid_power.yaml
   input:
     awtrix:
-      name: AWTRIX NG Device
-      description: AWTRIX NG display(s)
+      name: AWTRIX NG device / AWTRIX-NG-Gerät
+      description: "EN: Select the AWTRIX NG display(s). DE: Wähle das/die AWTRIX-NG-Display(s) aus."
       selector:
         device:
           filter:
@@ -38,8 +36,8 @@ blueprint:
               manufacturer: Blueforcer
           multiple: true
     grid_power_sensor:
-      name: Grid Power Sensor
-      description: Grid power in watts (positive = import, negative = export)
+      name: Grid power sensor / Netzleistungssensor
+      description: "EN: Grid power in watts (positive = import, negative = export). DE: Netzleistung in Watt (positiv = Bezug, negativ = Einspeisung)."
       selector:
         entity:
           filter:
@@ -48,8 +46,8 @@ blueprint:
           multiple: false
           reorder: false
     threshold_tolerance:
-      name: Neutral Threshold (W)
-      description: Power within +/- this range counts as neutral. Default 20 W
+      name: Neutral threshold / Neutralbereich (W)
+      description: "EN: Values within +/- this range count as neutral. Default: 20 W. DE: Werte innerhalb dieses +/- Bereichs gelten als neutral. Standard: 20 W."
       default: 20
       selector:
         number:
