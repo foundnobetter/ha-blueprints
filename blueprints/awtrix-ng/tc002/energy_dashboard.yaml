@@ -1,10 +1,12 @@
 blueprint:
   name: Home Energy Dashboard (AWTRIX NG TC002)
   description: |
-    A full-resolution energy dashboard for the Ulanzi TC002 running AWTRIX NG.
-    Solar production and grid import/export share the upper half; battery charge
-    and a live progress bar sit below. The layout uses the TC002's full 52 x 16
-    display instead of the doubled 26 x 8 layout used by smaller clocks.
+    A calm, full-resolution energy graphic for the Ulanzi TC002 running AWTRIX NG.
+    A house connects the grid to a battery; the solar panel sits on the roof.
+    Solar and grid power appear as fixed values above the illustration, with the
+    battery percentage beside its graphic. A highlight on the solar panel shows
+    production; colored pixels travel along grid and battery connections only
+    while power is flowing. There is no scrolling text.
 
     **Sensor conventions**
     - Solar power: production in watts; negative values are treated as positive.
@@ -13,7 +15,8 @@ blueprint:
     - Optional battery power: positive = charging, negative = discharging.
 
     No custom icons are required. The dashboard updates on sensor changes and
-    every 30 seconds. It expires after 90 seconds without an update.
+    once per second for the subtle flow animation. It expires after 10 seconds
+    without an update.
 
     By https://github.com/foundnobetter/ha-blueprints
   domain: automation
@@ -57,7 +60,7 @@ blueprint:
           multiple: false
     battery_power_sensor:
       name: Battery power sensor
-      description: Optional. Positive = charging, negative = discharging; colors the battery bar
+      description: Optional. Positive = charging, negative = discharging; colors the battery and its flow
       default: null
       selector:
         entity:
@@ -157,43 +160,50 @@ variables:
       {%- set solar_text = '--' %}
       {%- set solar_unit = '' %}
       {%- set solar_color = '#718096' %}
-    {%- elif solar_watts >= 1000000 %}
-      {%- set solar_mw = solar_watts / 1000000 %}
-      {%- set solar_text = (solar_mw | round(1) | string) if solar_mw < 10 else (solar_mw | round(0) | int | string) %}
-      {%- set solar_unit = 'MW' %}
-      {%- set solar_color = '#43E6B5' if solar_watts > solar_high else '#F6C85F' if solar_watts > solar_low else '#FF9F72' if solar_watts > 0 else '#718096' %}
-    {%- elif solar_watts >= 1000 %}
-      {%- set solar_kw = solar_watts / 1000 %}
-      {%- set solar_text = (solar_kw | round(1) | string) if solar_kw < 10 else (solar_kw | round(0) | int | string) %}
-      {%- set solar_unit = 'kW' %}
-      {%- set solar_color = '#43E6B5' if solar_watts > solar_high else '#F6C85F' if solar_watts > solar_low else '#FF9F72' if solar_watts > 0 else '#718096' %}
     {%- else %}
-      {%- set solar_text = solar_watts | round(0) | int | string %}
-      {%- set solar_unit = 'W' %}
       {%- set solar_color = '#43E6B5' if solar_watts > solar_high else '#F6C85F' if solar_watts > solar_low else '#FF9F72' if solar_watts > 0 else '#718096' %}
+      {%- if solar_watts >= 1000000000 %}
+        {%- set solar_scaled = solar_watts / 1000000000 %}
+        {%- set solar_text = (solar_scaled | round(1) | string) if solar_scaled < 10 else (solar_scaled | round(0) | int | string) %}
+        {%- set solar_unit = 'GW' %}
+      {%- elif solar_watts >= 1000000 %}
+        {%- set solar_scaled = solar_watts / 1000000 %}
+        {%- set solar_text = (solar_scaled | round(1) | string) if solar_scaled < 10 else (solar_scaled | round(0) | int | string) %}
+        {%- set solar_unit = 'MW' %}
+      {%- elif solar_watts >= 1000 %}
+        {%- set solar_scaled = solar_watts / 1000 %}
+        {%- set solar_text = (solar_scaled | round(1) | string) if solar_scaled < 10 else (solar_scaled | round(0) | int | string) %}
+        {%- set solar_unit = 'kW' %}
+      {%- else %}
+        {%- set solar_text = solar_watts | round(0) | int | string %}
+        {%- set solar_unit = 'W' %}
+      {%- endif %}
     {%- endif %}
     {%- if not grid_valid %}
       {%- set grid_text = '--' %}
       {%- set grid_unit = '' %}
       {%- set grid_label = 'GRID ' %}
       {%- set grid_color = '#718096' %}
-    {%- elif grid_watts | abs >= 1000000 %}
-      {%- set grid_mw = (grid_watts | abs) / 1000000 %}
-      {%- set grid_text = (grid_mw | round(1) | string) if grid_mw < 10 else (grid_mw | round(0) | int | string) %}
-      {%- set grid_unit = 'MW' %}
-      {%- set grid_label = 'IN ' if grid_watts > tolerance else 'OUT' if grid_watts < -tolerance else 'GRID ' %}
-      {%- set grid_color = '#FB7185' if grid_watts > tolerance else '#4ADE80' if grid_watts < -tolerance else '#94A3B8' %}
-    {%- elif grid_watts | abs >= 1000 %}
-      {%- set grid_kw = (grid_watts | abs) / 1000 %}
-      {%- set grid_text = (grid_kw | round(1) | string) if grid_kw < 10 else (grid_kw | round(0) | int | string) %}
-      {%- set grid_unit = 'kW' %}
-      {%- set grid_label = 'IN ' if grid_watts > tolerance else 'OUT' if grid_watts < -tolerance else 'GRID ' %}
-      {%- set grid_color = '#FB7185' if grid_watts > tolerance else '#4ADE80' if grid_watts < -tolerance else '#94A3B8' %}
     {%- else %}
-      {%- set grid_text = (grid_watts | abs) | round(0) | int | string %}
-      {%- set grid_unit = 'W' %}
       {%- set grid_label = 'IN ' if grid_watts > tolerance else 'OUT' if grid_watts < -tolerance else 'GRID ' %}
       {%- set grid_color = '#FB7185' if grid_watts > tolerance else '#4ADE80' if grid_watts < -tolerance else '#94A3B8' %}
+      {%- set grid_abs_watts = grid_watts | abs %}
+      {%- if grid_abs_watts >= 1000000000 %}
+        {%- set grid_scaled = grid_abs_watts / 1000000000 %}
+        {%- set grid_text = (grid_scaled | round(1) | string) if grid_scaled < 10 else (grid_scaled | round(0) | int | string) %}
+        {%- set grid_unit = 'GW' %}
+      {%- elif grid_abs_watts >= 1000000 %}
+        {%- set grid_scaled = grid_abs_watts / 1000000 %}
+        {%- set grid_text = (grid_scaled | round(1) | string) if grid_scaled < 10 else (grid_scaled | round(0) | int | string) %}
+        {%- set grid_unit = 'MW' %}
+      {%- elif grid_abs_watts >= 1000 %}
+        {%- set grid_scaled = grid_abs_watts / 1000 %}
+        {%- set grid_text = (grid_scaled | round(1) | string) if grid_scaled < 10 else (grid_scaled | round(0) | int | string) %}
+        {%- set grid_unit = 'kW' %}
+      {%- else %}
+        {%- set grid_text = grid_abs_watts | round(0) | int | string %}
+        {%- set grid_unit = 'W' %}
+      {%- endif %}
     {%- endif %}
     {%- set solar_line = ('PV ' ~ solar_text ~ solar_unit) if solar_valid else 'PV --' %}
     {%- set grid_line = grid_label ~ grid_text ~ grid_unit %}
@@ -208,67 +218,117 @@ variables:
     {%- else %}
       {%- set battery_color = battery_soc_color %}
     {%- endif %}
+    {%- set phase = now().second %}
+    {%- set battery_fill_height = (battery_soc * 4 / 100) | round(0) | int %}
+    {%- set motion = namespace(commands=[]) %}
+    {%- if solar_valid and solar_watts > 0 %}
+      {%- set motion.commands = motion.commands + [['pixel', 20 + (phase % 7), 10, solar_color]] %}
+    {%- endif %}
+    {%- if grid_valid and grid_watts > tolerance %}
+      {%- for offset in [0, 2, 4] %}
+        {%- set point = (phase + offset) % 6 %}
+        {%- set motion.commands = motion.commands + [['pixel', 10 + point, 13, grid_color]] %}
+      {%- endfor %}
+    {%- elif grid_valid and grid_watts < -tolerance %}
+      {%- for offset in [0, 2, 4] %}
+        {%- set point = (phase + offset) % 6 %}
+        {%- set motion.commands = motion.commands + [['pixel', 15 - point, 13, grid_color]] %}
+      {%- endfor %}
+    {%- endif %}
+    {%- if battery_power_valid and battery_power > battery_tolerance %}
+      {%- for offset in [0, 3, 6] %}
+        {%- set point = (phase + offset) % 10 %}
+        {%- set motion.commands = motion.commands + [['pixel', 34 + point, 13, battery_color]] %}
+      {%- endfor %}
+    {%- elif battery_power_valid and battery_power < -battery_tolerance %}
+      {%- for offset in [0, 3, 6] %}
+        {%- set point = (phase + offset) % 10 %}
+        {%- set motion.commands = motion.commands + [['pixel', 43 - point, 13, battery_color]] %}
+      {%- endfor %}
+    {%- endif %}
+    {%- if battery_valid and battery_fill_height > 0 %}
+      {%- set fill_y = 15 - battery_fill_height %}
+      {%- set motion.commands = motion.commands + [['rectFill', 48, fill_y, 3, battery_fill_height, battery_color]] %}
+    {%- endif %}
     {{ {
       "durationMs": 9000,
-      "lifetimeMs": 90000,
+      "lifetimeMs": 10000,
       "layout": {
         "version": 1,
         "backgroundColor": "#050914",
         "regions": [
           {
-            "id": "details",
+            "id": "illustration",
             "box": [0, 0, 52, 16],
-            "font": "small",
-            "color": "#223247",
             "draw": [
-              ["line", 26, 0, 26, 7, "#1B2A3D"],
-              ["line", 0, 8, 51, 8, "#1B2A3D"],
-              ["pixel", 0, 0, "#43E6B5"],
-              ["pixel", 51, 0, "#4ADE80"]
+              ["line", 26, 0, 26, 6, "#243247"],
+              ["line", 0, 7, 51, 7, "#243247"],
+              ["line", 5, 9, 5, 15, "#718096"],
+              ["line", 2, 10, 8, 10, "#718096"],
+              ["line", 3, 12, 7, 12, "#718096"],
+              ["line", 4, 14, 6, 14, "#718096"],
+              ["line", 2, 15, 5, 9, "#718096"],
+              ["line", 8, 15, 5, 9, "#718096"],
+              ["line", 9, 13, 17, 13, "#243247"],
+              ["line", 9, 13, 11, 12, "#53657A"],
+              ["line", 9, 13, 11, 14, "#53657A"],
+              ["line", 17, 13, 15, 12, "#53657A"],
+              ["line", 17, 13, 15, 14, "#53657A"],
+              ["line", 18, 12, 24, 8, "#AFC4D8"],
+              ["line", 24, 8, 30, 12, "#AFC4D8"],
+              ["rectFill", 19, 12, 11, 4, "#101A28"],
+              ["rect", 19, 12, 11, 4, "#AFC4D8"],
+              ["rectFill", 20, 10, 7, 2, "#0E3A43"],
+              ["rect", 20, 10, 7, 2, "#43AFA2"],
+              ["line", 22, 10, 22, 11, "#43AFA2"],
+              ["line", 24, 10, 24, 11, "#43AFA2"],
+              ["rectFill", 23, 13, 3, 3, "#243247"],
+              ["pixel", 25, 14, "#F6C85F"],
+              ["line", 31, 13, 45, 13, "#243247"],
+              ["line", 31, 13, 33, 12, "#53657A"],
+              ["line", 31, 13, 33, 14, "#53657A"],
+              ["line", 45, 13, 43, 12, "#53657A"],
+              ["line", 45, 13, 43, 14, "#53657A"],
+              ["rectFill", 48, 9, 3, 1, "#AFC4D8"],
+              ["rectFill", 47, 10, 5, 6, "#101A28"],
+              ["rect", 47, 10, 5, 6, "#AFC4D8"],
+              ["rectFill", 48, 11, 3, 4, "#182536"]
             ]
           },
           {
-            "id": "solar-metric",
-            "box": [1, 0, 24, 8],
+            "id": "energy-flow",
+            "box": [0, 0, 52, 16],
+            "draw": motion.commands
+          },
+          {
+            "id": "solar-power",
+            "box": [0, 0, 26, 7],
             "text": solar_line,
             "font": "small",
             "color": solar_color,
             "align": "center",
-            "valign": "center"
+            "valign": "center",
+            "scroll": "static"
           },
           {
-            "id": "grid-metric",
-            "box": [27, 0, 24, 8],
+            "id": "grid-power",
+            "box": [26, 0, 26, 7],
             "text": grid_line,
             "font": "small",
             "color": grid_color,
             "align": "center",
-            "valign": "center"
+            "valign": "center",
+            "scroll": "static"
           },
           {
-            "id": "battery-label",
-            "box": [2, 8, 10, 8],
-            "text": "BAT",
-            "font": "small",
-            "color": "#AFC4D8",
-            "align": "start",
-            "valign": "center"
-          },
-          {
-            "id": "battery-value",
-            "box": [12, 8, 13, 8],
+            "id": "battery-charge",
+            "box": [34, 8, 12, 5],
             "text": battery_text,
             "font": "small",
             "color": battery_color,
-            "align": "start",
-            "valign": "center"
-          },
-          {
-            "id": "battery-progress",
-            "box": [27, 10, 24, 4],
-            "progress": battery_soc if battery_valid else 0,
-            "color": battery_color,
-            "trackColor": "#182536"
+            "align": "center",
+            "valign": "center",
+            "scroll": "static"
           }
         ]
       }
@@ -281,7 +341,7 @@ triggers:
       - !input grid_power_sensor
       - !input battery_level_sensor
   - trigger: time_pattern
-    seconds: /30
+    seconds: /1
 
 conditions: []
 
