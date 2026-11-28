@@ -1,48 +1,77 @@
-# HA Blueprints for AWTRIX displays
+# Home Assistant Blueprints for AWTRIX displays
 
 <p align="center">
-  <img src="AwtrixNG/solarpowerNG_screen.png" width="420" alt="Solar Power Monitor on an Ulanzi TC001 with AWTRIX NG">
+  <img src="assets/awtrix-ng/compact/solar_power_screen.png" width="420" alt="Solar Power Monitor on an Ulanzi TC001 with AWTRIX NG">
 </p>
 
-Home Assistant blueprints that show **solar production**, **battery level** and **grid power flow** on an Ulanzi TC001 (or another AWTRIX display).
+Home Assistant blueprints for solar production, battery charge and grid power
+flow on Ulanzi TC001, TC002 and compatible AWTRIX displays.
 
-## Which variant do I need?
+## Important: one-time path change
 
-| | AWTRIX NG | AWTRIX 3 / SVITRIX |
+In November 2026, the blueprint files were moved into a permanent, firmware- and
+display-specific folder structure. This changes their GitHub source URLs.
+
+**We are sorry for the disruption.** If you imported a blueprint before this
+change, Home Assistant cannot re-import it from its old URL. Please import the
+replacement from the guides below and create a new automation from it. Copy
+your previous sensor selections and options, verify the new automation, then
+disable or delete the old automation. Once no automation uses the old blueprint,
+you can remove that old blueprint from Home Assistant.
+
+The old and new blueprints are functionally the same, except for the TC002
+full-resolution dashboard. The new blueprint paths and their `source_url`
+values are the permanent canonical locations. Future versions will be edited
+in place; no further path changes are planned.
+
+**Einmaliger Pfadwechsel:** Die Dateien wurden im November 2026 neu geordnet.
+Entschuldigung für den Aufwand: Bereits importierte Blueprints müssen über die
+neuen Links erneut importiert werden. Erstelle daraus neue Automationen,
+übertrage deine Sensoren und Einstellungen und prüfe sie, bevor du die alten
+Automationen entfernst. Die neuen Dateipfade bleiben künftig dauerhaft gleich.
+
+## Choose your firmware and display
+
+| Firmware / display | Blueprint guide | Layout |
 |---|---|---|
-| Folder | [`AwtrixNG`](AwtrixNG/) | [`Awtrix3`](Awtrix3/) |
-| Recommended for | new installations | existing AWTRIX 3 / SVITRIX setups |
-| Icons | AWTRIX Hub (named icons) | LaMetric icon IDs |
-| MQTT topic | `<prefix>/cmd/apps/pushed/<app>` | `<prefix>/custom/<app>` |
-| Install guide | [AwtrixNG/README.md](AwtrixNG/README.md) | [Awtrix3/README.md](Awtrix3/README.md) |
+| AWTRIX NG, compact displays (for example TC001) | [AWTRIX NG compact blueprints](docs/awtrix-ng-compact.md) | Solar, battery and grid apps |
+| AWTRIX NG on Ulanzi TC002 | [TC002 Energy Dashboard](docs/awtrix-ng-tc002.md) | Solar, grid and battery together at 52 × 16 |
+| AWTRIX 3 / SVITRIX | [AWTRIX 3 / SVITRIX blueprints](docs/awtrix3-svitrix.md) | Solar, battery and grid apps |
 
-The two variants do the same job but are **not interchangeable**: topics, payload and icons differ. Pick the folder that matches the firmware on your display.
+AWTRIX NG and AWTRIX 3 / SVITRIX use different MQTT topics, payloads and icon
+systems. Do not mix their blueprints.
 
 ## Blueprints
 
-| Blueprint | Shows | AWTRIX NG | AWTRIX 3 / SVITRIX |
-|---|---|---|---|
-| Solar Power Monitor | current production in W / kW | <img src="AwtrixNG/solarpowerNG_screen.png" width="220"> | <img src="Awtrix3/solarpower_screen.png" width="220"> |
-| Solar Battery Status | battery charge in % with progress bar | <img src="AwtrixNG/solarbatteryNG_screen.png" width="220"> | <img src="Awtrix3/solarbattery_screen.png" width="220"> |
-| Grid Power Flow Monitor | import / export power | <img src="AwtrixNG/gridpowerNG_screen.png" width="220"> | <img src="Awtrix3/gridpower_screen.png" width="220"> |
+| Blueprint | AWTRIX NG compact | AWTRIX 3 / SVITRIX |
+|---|---|---|
+| Solar Power Monitor | <img src="assets/awtrix-ng/compact/solar_power_screen.png" width="220" alt="AWTRIX NG solar power"> | <img src="assets/awtrix3-svitrix/solar_power_screen.png" width="220" alt="AWTRIX 3 solar power"> |
+| Solar Battery Status | <img src="assets/awtrix-ng/compact/solar_battery_screen.png" width="220" alt="AWTRIX NG battery status"> | <img src="assets/awtrix3-svitrix/solar_battery_screen.png" width="220" alt="AWTRIX 3 battery status"> |
+| Grid Power Flow Monitor | <img src="assets/awtrix-ng/compact/grid_power_screen.png" width="220" alt="AWTRIX NG grid power"> | <img src="assets/awtrix3-svitrix/grid_power_screen.png" width="220" alt="AWTRIX 3 grid power"> |
 
-## Repository layout
+The TC002 Energy Dashboard combines all three energy readings on one
+full-resolution screen; see its guide above.
 
-```
-Awtrix3/     solarpower.yaml, solarbattery.yaml, gridpower.yaml, screenshots, README.md
-AwtrixNG/    solarpowerNG.yaml, solarbatteryNG.yaml, gridpowerNG.yaml, screenshots, README.md
+## Permanent repository structure
+
+```text
+blueprints/
+  awtrix-ng/
+    compact/          # AWTRIX NG pushed-app blueprints for compact displays
+    tc002/            # TC002-specific full-resolution layouts
+  awtrix3-svitrix/    # AWTRIX 3 / SVITRIX blueprints
+assets/               # Screenshots, organized by firmware and display type
+docs/                 # Installation and troubleshooting guides
 README.md
 ```
 
+Blueprint YAML files live only under `blueprints/`. Their paths are part of
+Home Assistant's source address: do not rename or move them. Home Assistant does
+not update imported blueprints automatically; use **Re-import blueprint** from
+the blueprint menu to fetch updates from the same stable URL.
+
 ## Credits
 
-Solar Power Monitor is based on the AWTRIX Flows blueprint [Solar Energy Production](https://flows.blueforcer.de/flow/qRWNolZn5X4w) by hupfis and highball.
-
-## Deutsche Kurzfassung
-
-Home-Assistant-Blueprints für den Ulanzi TC001 und kompatible AWTRIX-Displays: Solarproduktion, Batterieladestand und Netzbezug/-einspeisung.
-
-- **AWTRIX NG** (empfohlen für Neuinstallationen): Ordner [`AwtrixNG`](AwtrixNG/), Icons aus dem AWTRIX Hub.
-- **AWTRIX 3 / SVITRIX**: Ordner [`Awtrix3`](Awtrix3/), Icons über LaMetric-IDs.
-
-Die Varianten sind nicht austauschbar (andere MQTT-Topics, Payloads und Icons). Installationsanleitung und Import-Buttons stehen jeweils in der README des Ordners.
+Solar Power Monitor is based on the AWTRIX Flows blueprint
+[Solar Energy Production](https://flows.blueforcer.de/flow/qRWNolZn5X4w) by
+hupfis and highball.

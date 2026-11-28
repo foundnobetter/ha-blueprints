@@ -1,0 +1,297 @@
+blueprint:
+  name: Home Energy Dashboard (AWTRIX NG TC002)
+  description: |
+    A full-resolution energy dashboard for the Ulanzi TC002 running AWTRIX NG.
+    Solar production and grid import/export share the upper half; battery charge
+    and a live progress bar sit below. The layout uses the TC002's full 52 x 16
+    display instead of the doubled 26 x 8 layout used by smaller clocks.
+
+    **Sensor conventions**
+    - Solar power: production in watts; negative values are treated as positive.
+    - Grid power: positive = import, negative = export.
+    - Battery level: state of charge in percent (clamped to 0-100%).
+    - Optional battery power: positive = charging, negative = discharging.
+
+    No custom icons are required. The dashboard updates on sensor changes and
+    every 30 seconds. It expires after 90 seconds without an update.
+
+    By https://github.com/foundnobetter/ha-blueprints
+  domain: automation
+  source_url: https://raw.githubusercontent.com/foundnobetter/ha-blueprints/main/blueprints/awtrix-ng/tc002/energy_dashboard.yaml
+  input:
+    awtrix:
+      name: AWTRIX NG TC002
+      description: Select the TC002 running AWTRIX NG
+      selector:
+        device:
+          filter:
+            - integration: mqtt
+              manufacturer: Blueforcer
+          multiple: true
+    solar_power_sensor:
+      name: Solar power sensor
+      description: Current solar production in watts
+      selector:
+        entity:
+          filter:
+            - domain:
+                - sensor
+          multiple: false
+    grid_power_sensor:
+      name: Grid power sensor
+      description: Grid power in watts (positive = import, negative = export)
+      selector:
+        entity:
+          filter:
+            - domain:
+                - sensor
+          multiple: false
+    battery_level_sensor:
+      name: Battery level sensor
+      description: Battery state of charge in percent
+      selector:
+        entity:
+          filter:
+            - domain:
+                - sensor
+          multiple: false
+    battery_power_sensor:
+      name: Battery power sensor
+      description: Optional. Positive = charging, negative = discharging; colors the battery bar
+      default: null
+      selector:
+        entity:
+          filter:
+            - domain:
+                - sensor
+          multiple: false
+    threshold_high:
+      name: High solar production threshold (W)
+      description: Production above this value is shown in mint green
+      default: 400
+      selector:
+        number:
+          min: 0
+          max: 100000
+          unit_of_measurement: W
+          mode: slider
+          step: 10
+    threshold_low:
+      name: Low solar production threshold (W)
+      description: Production above this value is shown in warm yellow
+      default: 100
+      selector:
+        number:
+          min: 0
+          max: 100000
+          unit_of_measurement: W
+          mode: slider
+          step: 10
+    grid_tolerance:
+      name: Grid neutral range (W)
+      description: Grid values within +/- this range are shown as neutral
+      default: 20
+      selector:
+        number:
+          min: 0
+          max: 1000
+          unit_of_measurement: W
+          mode: slider
+          step: 1
+    battery_power_tolerance:
+      name: Battery power idle range (W)
+      description: Battery power within +/- this range is shown as idle
+      default: 5
+      selector:
+        number:
+          min: 0
+          max: 1000
+          unit_of_measurement: W
+          mode: slider
+          step: 1
+
+mode: single
+
+variables:
+  device_ids: !input awtrix
+  solar_sensor: !input solar_power_sensor
+  grid_sensor: !input grid_power_sensor
+  battery_sensor: !input battery_level_sensor
+  battery_power_sensor: !input battery_power_sensor
+  threshold_high: !input threshold_high
+  threshold_low: !input threshold_low
+  grid_tolerance: !input grid_tolerance
+  battery_power_tolerance: !input battery_power_tolerance
+  devices_topics: >-
+    {%- macro get_device_topic(device_id) %}
+      {%- set entities = device_entities(device_id) | select('search', 'mqtt_prefix') | list %}
+      {{- states(entities[0]) if entities else 'unknown' }}
+    {%- endmacro %}
+    {%- set ns = namespace(topics=[]) %}
+    {%- for device_id in device_ids %}
+      {%- set prefix = get_device_topic(device_id) | replace(' ', '') | trim %}
+      {%- if prefix not in ['unknown', 'unavailable', ''] %}
+        {%- set ns.topics = ns.topics + [prefix ~ '/cmd/apps/pushed/energy_dashboard'] %}
+      {%- endif %}
+    {%- endfor %}
+    {{ ns.topics }}
+  payload: >-
+    {%- set solar_state = states(solar_sensor) %}
+    {%- set grid_state = states(grid_sensor) %}
+    {%- set battery_state = states(battery_sensor) %}
+    {%- set solar_valid = solar_state | is_number %}
+    {%- set grid_valid = grid_state | is_number %}
+    {%- set battery_valid = battery_state | is_number %}
+    {%- set solar_watts = solar_state | float(0) | abs %}
+    {%- set grid_watts = grid_state | float(0) %}
+    {%- set battery_soc = [0, [battery_state | float(0) | round(0) | int, 100] | min] | max %}
+    {%- set solar_high = [threshold_high | float(400), threshold_low | float(100)] | max %}
+    {%- set solar_low = [threshold_high | float(400), threshold_low | float(100)] | min %}
+    {%- set tolerance = grid_tolerance | float(20) %}
+    {%- set battery_tolerance = battery_power_tolerance | float(5) %}
+    {%- set has_battery_power = battery_power_sensor not in [none, ''] %}
+    {%- set battery_power_state = states(battery_power_sensor) if has_battery_power else 'unknown' %}
+    {%- set battery_power_valid = battery_power_state | is_number %}
+    {%- set battery_power = battery_power_state | float(0) %}
+    {%- if not solar_valid %}
+      {%- set solar_text = '--' %}
+      {%- set solar_unit = '' %}
+      {%- set solar_color = '#718096' %}
+    {%- elif solar_watts >= 1000000 %}
+      {%- set solar_mw = solar_watts / 1000000 %}
+      {%- set solar_text = (solar_mw | round(1) | string) if solar_mw < 10 else (solar_mw | round(0) | int | string) %}
+      {%- set solar_unit = 'MW' %}
+      {%- set solar_color = '#43E6B5' if solar_watts > solar_high else '#F6C85F' if solar_watts > solar_low else '#FF9F72' if solar_watts > 0 else '#718096' %}
+    {%- elif solar_watts >= 1000 %}
+      {%- set solar_kw = solar_watts / 1000 %}
+      {%- set solar_text = (solar_kw | round(1) | string) if solar_kw < 10 else (solar_kw | round(0) | int | string) %}
+      {%- set solar_unit = 'kW' %}
+      {%- set solar_color = '#43E6B5' if solar_watts > solar_high else '#F6C85F' if solar_watts > solar_low else '#FF9F72' if solar_watts > 0 else '#718096' %}
+    {%- else %}
+      {%- set solar_text = solar_watts | round(0) | int | string %}
+      {%- set solar_unit = 'W' %}
+      {%- set solar_color = '#43E6B5' if solar_watts > solar_high else '#F6C85F' if solar_watts > solar_low else '#FF9F72' if solar_watts > 0 else '#718096' %}
+    {%- endif %}
+    {%- if not grid_valid %}
+      {%- set grid_text = '--' %}
+      {%- set grid_unit = '' %}
+      {%- set grid_label = 'GRID ' %}
+      {%- set grid_color = '#718096' %}
+    {%- elif grid_watts | abs >= 1000000 %}
+      {%- set grid_mw = (grid_watts | abs) / 1000000 %}
+      {%- set grid_text = (grid_mw | round(1) | string) if grid_mw < 10 else (grid_mw | round(0) | int | string) %}
+      {%- set grid_unit = 'MW' %}
+      {%- set grid_label = 'IN ' if grid_watts > tolerance else 'OUT' if grid_watts < -tolerance else 'GRID ' %}
+      {%- set grid_color = '#FB7185' if grid_watts > tolerance else '#4ADE80' if grid_watts < -tolerance else '#94A3B8' %}
+    {%- elif grid_watts | abs >= 1000 %}
+      {%- set grid_kw = (grid_watts | abs) / 1000 %}
+      {%- set grid_text = (grid_kw | round(1) | string) if grid_kw < 10 else (grid_kw | round(0) | int | string) %}
+      {%- set grid_unit = 'kW' %}
+      {%- set grid_label = 'IN ' if grid_watts > tolerance else 'OUT' if grid_watts < -tolerance else 'GRID ' %}
+      {%- set grid_color = '#FB7185' if grid_watts > tolerance else '#4ADE80' if grid_watts < -tolerance else '#94A3B8' %}
+    {%- else %}
+      {%- set grid_text = (grid_watts | abs) | round(0) | int | string %}
+      {%- set grid_unit = 'W' %}
+      {%- set grid_label = 'IN ' if grid_watts > tolerance else 'OUT' if grid_watts < -tolerance else 'GRID ' %}
+      {%- set grid_color = '#FB7185' if grid_watts > tolerance else '#4ADE80' if grid_watts < -tolerance else '#94A3B8' %}
+    {%- endif %}
+    {%- set solar_line = ('PV ' ~ solar_text ~ solar_unit) if solar_valid else 'PV --' %}
+    {%- set grid_line = grid_label ~ grid_text ~ grid_unit %}
+    {%- set battery_text = (battery_soc | string ~ '%') if battery_valid else '--' %}
+    {%- set battery_soc_color = '#FB7185' if battery_soc < 25 else '#F6C85F' if battery_soc < 60 else '#43E6B5' %}
+    {%- if not battery_valid %}
+      {%- set battery_color = '#718096' %}
+    {%- elif battery_power_valid and battery_power > battery_tolerance %}
+      {%- set battery_color = '#43E6B5' %}
+    {%- elif battery_power_valid and battery_power < -battery_tolerance %}
+      {%- set battery_color = '#FF9F72' %}
+    {%- else %}
+      {%- set battery_color = battery_soc_color %}
+    {%- endif %}
+    {{ {
+      "durationMs": 9000,
+      "lifetimeMs": 90000,
+      "layout": {
+        "version": 1,
+        "backgroundColor": "#050914",
+        "regions": [
+          {
+            "id": "details",
+            "box": [0, 0, 52, 16],
+            "font": "small",
+            "color": "#223247",
+            "draw": [
+              ["line", 26, 0, 26, 7, "#1B2A3D"],
+              ["line", 0, 8, 51, 8, "#1B2A3D"],
+              ["pixel", 0, 0, "#43E6B5"],
+              ["pixel", 51, 0, "#4ADE80"]
+            ]
+          },
+          {
+            "id": "solar-metric",
+            "box": [1, 0, 24, 8],
+            "text": solar_line,
+            "font": "small",
+            "color": solar_color,
+            "align": "center",
+            "valign": "center"
+          },
+          {
+            "id": "grid-metric",
+            "box": [27, 0, 24, 8],
+            "text": grid_line,
+            "font": "small",
+            "color": grid_color,
+            "align": "center",
+            "valign": "center"
+          },
+          {
+            "id": "battery-label",
+            "box": [2, 8, 10, 8],
+            "text": "BAT",
+            "font": "small",
+            "color": "#AFC4D8",
+            "align": "start",
+            "valign": "center"
+          },
+          {
+            "id": "battery-value",
+            "box": [12, 8, 13, 8],
+            "text": battery_text,
+            "font": "small",
+            "color": battery_color,
+            "align": "start",
+            "valign": "center"
+          },
+          {
+            "id": "battery-progress",
+            "box": [27, 10, 24, 4],
+            "progress": battery_soc if battery_valid else 0,
+            "color": battery_color,
+            "trackColor": "#182536"
+          }
+        ]
+      }
+    } | to_json }}
+
+triggers:
+  - trigger: state
+    entity_id:
+      - !input solar_power_sensor
+      - !input grid_power_sensor
+      - !input battery_level_sensor
+  - trigger: time_pattern
+    seconds: /30
+
+conditions: []
+
+actions:
+  - repeat:
+      for_each: "{{ devices_topics }}"
+      sequence:
+        - action: mqtt.publish
+          data:
+            qos: 0
+            retain: false
+            topic: "{{ repeat.item }}"
+            payload: "{{ payload }}"

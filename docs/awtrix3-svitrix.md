@@ -1,8 +1,6 @@
 # Blueprints for AWTRIX 3 / SVITRIX
 
-Variant for displays running **AWTRIX 3** or **SVITRIX**. For **AWTRIX NG** use the blueprints in [`../AwtrixNG`](../AwtrixNG/).
-
-> The files were moved from the repository root to `Awtrix3/`. If you imported them earlier from the old path, import them again with the buttons below.
+Variant for displays running **AWTRIX 3** or **SVITRIX**. For **AWTRIX NG** use the [separate guide](awtrix-ng-compact.md).
 
 ## Requirements
 
@@ -20,7 +18,7 @@ Variant for displays running **AWTRIX 3** or **SVITRIX**. For **AWTRIX NG** use 
 
 ### Solar Power Monitor
 
-[![Import Solar Power Monitor](https://img.shields.io/badge/Import-Solar%20Power-blue?style=flat-square)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Ffoundnobetter%2Fha-blueprints%2Fmain%2FAwtrix3%2Fsolarpower.yaml)
+[![Import Solar Power Monitor](https://img.shields.io/badge/Import-Solar%20Power-blue?style=flat-square)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Ffoundnobetter%2Fha-blueprints%2Fmain%2Fblueprints%2Fawtrix3-svitrix%2Fsolar_power.yaml)
 
 Shows the current solar production in W or kW with color-coded icons.
 
@@ -33,11 +31,11 @@ Shows the current solar production in W or kW with color-coded icons.
 
 Options: hide at 0 W, night-time filter, display position.
 
-<img src="solarpower_screen.png" width="260">
+<img src="../assets/awtrix3-svitrix/solar_power_screen.png" width="260">
 
 ### Solar Battery Status
 
-[![Import Solar Battery Status](https://img.shields.io/badge/Import-Solar%20Battery-blue?style=flat-square)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Ffoundnobetter%2Fha-blueprints%2Fmain%2FAwtrix3%2Fsolarbattery.yaml)
+[![Import Solar Battery Status](https://img.shields.io/badge/Import-Solar%20Battery-blue?style=flat-square)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Ffoundnobetter%2Fha-blueprints%2Fmain%2Fblueprints%2Fawtrix3-svitrix%2Fsolar_battery.yaml)
 
 Shows the battery charge in % with color-coded icon and progress bar.
 
@@ -49,11 +47,11 @@ Shows the battery charge in % with color-coded icon and progress bar.
 
 Optional power sensor: the progress bar turns green when charging, orange when discharging and white when idle. Without it the bar uses the state color.
 
-<img src="solarbattery_screen.png" width="260">
+<img src="../assets/awtrix3-svitrix/solar_battery_screen.png" width="260">
 
 ### Grid Power Flow Monitor
 
-[![Import Grid Power Flow Monitor](https://img.shields.io/badge/Import-Grid%20Power-blue?style=flat-square)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Ffoundnobetter%2Fha-blueprints%2Fmain%2FAwtrix3%2Fgridpower.yaml)
+[![Import Grid Power Flow Monitor](https://img.shields.io/badge/Import-Grid%20Power-blue?style=flat-square)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Ffoundnobetter%2Fha-blueprints%2Fmain%2Fblueprints%2Fawtrix3-svitrix%2Fgrid_power.yaml)
 
 Shows the grid power flow with a neutral zone around 0 W.
 
@@ -63,4 +61,4 @@ Shows the grid power flow with a neutral zone around 0 W.
 | ⚪ white | neutral (within tolerance) |
 | 🟠 orange | import (draw from grid) |
 
-<img src="gridpower_screen.png" width="260">
+<img src="../assets/awtrix3-svitrix/grid_power_screen.png" width="260">

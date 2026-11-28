@@ -20,6 +20,7 @@ blueprint:
 
     By https://github.com/foundnobetter/ha-blueprints
   domain: automation
+  source_url: https://raw.githubusercontent.com/foundnobetter/ha-blueprints/main/blueprints/awtrix-ng/compact/solar_battery.yaml
   input:
     awtrix:
       name: AWTRIX NG Device

@@ -18,6 +18,7 @@ blueprint:
 
     By https://github.com/foundnobetter/ha-blueprints
   domain: automation
+  source_url: https://raw.githubusercontent.com/foundnobetter/ha-blueprints/main/blueprints/awtrix3-svitrix/grid_power.yaml
   input:
     awtrix:
       name: AWTRIX / SVITRIX Device

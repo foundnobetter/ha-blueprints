@@ -1,6 +1,8 @@
 # Blueprints for AWTRIX NG
 
-Variant for displays running **[AWTRIX NG](https://github.com/Blueforcer/awtrix-ng)**. For AWTRIX 3 / SVITRIX use the blueprints in [`../Awtrix3`](../Awtrix3/).
+Variant for compact displays running **[AWTRIX NG](https://github.com/Blueforcer/awtrix-ng)**, such as the Ulanzi TC001. For AWTRIX 3 / SVITRIX use the [separate guide](awtrix3-svitrix.md).
+
+For the full-resolution Ulanzi TC002 energy dashboard, see the [TC002 guide](awtrix-ng-tc002.md).
 
 ## Requirements
 
@@ -26,9 +28,14 @@ Variant for displays running **[AWTRIX NG](https://github.com/Blueforcer/awtrix-
 
 ## Blueprints
 
+### Ulanzi TC002
+
+The [Home Energy Dashboard](awtrix-ng-tc002.md) combines solar production, grid
+import/export and battery charge in one full-resolution 52 × 16 layout.
+
 ### Solar Power Monitor
 
-[![Import Solar Power Monitor NG](https://img.shields.io/badge/Import-Solar%20Power%20%28NG%29-blue?style=flat-square)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Ffoundnobetter%2Fha-blueprints%2Fmain%2FAwtrixNG%2FsolarpowerNG.yaml)
+[![Import Solar Power Monitor NG](https://img.shields.io/badge/Import-Solar%20Power%20%28NG%29-blue?style=flat-square)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Ffoundnobetter%2Fha-blueprints%2Fmain%2Fblueprints%2Fawtrix-ng%2Fcompact%2Fsolar_power.yaml)
 
 Shows the current solar production in W (kW above 1000 W) with an animated icon.
 
@@ -41,21 +48,21 @@ Shows the current solar production in W (kW above 1000 W) with an animated icon.
 
 Options: remove the app at 0 W, or during a night window (may cross midnight, start = end disables it). Updated on every sensor change and every 5 minutes; the app disappears after 6 minutes without an update.
 
-<img src="solarpowerNG_screen.png" width="260">
+<img src="../assets/awtrix-ng/compact/solar_power_screen.png" width="260">
 
 ### Solar Battery Status
 
-[![Import Solar Battery Status NG](https://img.shields.io/badge/Import-Solar%20Battery%20%28NG%29-blue?style=flat-square)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Ffoundnobetter%2Fha-blueprints%2Fmain%2FAwtrixNG%2FsolarbatteryNG.yaml)
+[![Import Solar Battery Status NG](https://img.shields.io/badge/Import-Solar%20Battery%20%28NG%29-blue?style=flat-square)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Ffoundnobetter%2Fha-blueprints%2Fmain%2Fblueprints%2Fawtrix-ng%2Fcompact%2Fsolar_battery.yaml)
 
 Shows the battery charge in % with an icon in 20 % steps (rounded to the nearest step), step-colored text from red to green and a progress bar with the exact level.
 
 Optional power sensor: the progress bar is green when charging, orange when discharging and white when idle (tolerance default 5 W). Without it the bar uses the text color. Updated on every sensor change and every 5 minutes; the app disappears after 6 minutes without an update.
 
-<img src="solarbatteryNG_screen.png" width="260">
+<img src="../assets/awtrix-ng/compact/solar_battery_screen.png" width="260">
 
 ### Grid Power Flow Monitor
 
-[![Import Grid Power Flow Monitor NG](https://img.shields.io/badge/Import-Grid%20Power%20%28NG%29-blue?style=flat-square)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Ffoundnobetter%2Fha-blueprints%2Fmain%2FAwtrixNG%2FgridpowerNG.yaml)
+[![Import Grid Power Flow Monitor NG](https://img.shields.io/badge/Import-Grid%20Power%20%28NG%29-blue?style=flat-square)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Ffoundnobetter%2Fha-blueprints%2Fmain%2Fblueprints%2Fawtrix-ng%2Fcompact%2Fgrid_power.yaml)
 
 Shows the grid power flow in W (kW above 1000 W). The icon animation shows the direction of the flow.
 
@@ -67,7 +74,7 @@ Shows the grid power flow in W (kW above 1000 W). The icon animation shows the d
 
 The sensor must be positive for import and negative for export. If yours is the other way round, use a template sensor with the sign flipped. Updated on every sensor change and every 30 seconds; the app disappears after 2 minutes without an update.
 
-<img src="gridpowerNG_screen.png" width="260">
+<img src="../assets/awtrix-ng/compact/grid_power_screen.png" width="260">
 
 ## Migrating from AWTRIX 3 / SVITRIX
 
