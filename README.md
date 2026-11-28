@@ -33,7 +33,7 @@ are planned.
 | Firmware / display | Blueprint guide | Layout |
 |---|---|---|
 | AWTRIX NG, compact displays (for example TC001) | [AWTRIX NG compact blueprints](docs/awtrix-ng-compact.md) | Solar, battery and grid apps (V1.0) |
-| AWTRIX NG on Ulanzi TC002 | [TC002 Energy Dashboard](docs/awtrix-ng-tc002.md) | Solar, grid and battery together at 52 × 16 (V1.0) |
+| AWTRIX NG on Ulanzi TC002 | [TC002 Energy Dashboard](docs/awtrix-ng-tc002.md) | Solar and grid, optional storage at 52 × 16 (V1.2) |
 | AWTRIX 3 / SVITRIX | [AWTRIX 3 / SVITRIX blueprints](docs/awtrix3-svitrix.md) | Solar, battery and grid apps (V1.0) |
 
 AWTRIX NG and AWTRIX 3 / SVITRIX use different MQTT topics, payloads and icon
@@ -84,7 +84,7 @@ Netzleistung auf Ulanzi TC001, TC002 und kompatiblen AWTRIX-Displays.
 | Firmware / Display | Anleitung | Anzeige |
 |---|---|---|
 | AWTRIX NG auf kompakten Displays (z. B. TC001) | [AWTRIX-NG-Blueprints für kompakte Displays](docs/awtrix-ng-compact.md) | Solar-, Batterie- und Netz-Apps (V1.0) |
-| AWTRIX NG auf Ulanzi TC002 | [Energie-Dashboard für TC002](docs/awtrix-ng-tc002.md) | Solar, Netz und Batterie gemeinsam auf 52 × 16 Pixeln (V1.0) |
+| AWTRIX NG auf Ulanzi TC002 | [Energie-Dashboard für TC002](docs/awtrix-ng-tc002.md) | Solar und Netz, Speicher optional auf 52 × 16 Pixeln (V1.2) |
 | AWTRIX 3 / SVITRIX | [Blueprints für AWTRIX 3 / SVITRIX](docs/awtrix3-svitrix.md) | Solar-, Batterie- und Netz-Apps (V1.0) |
 
 AWTRIX NG und AWTRIX 3 / SVITRIX verwenden unterschiedliche MQTT-Topics,
