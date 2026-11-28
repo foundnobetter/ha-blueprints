@@ -53,13 +53,19 @@ discharging.
 
 House, windows, door, power pole and grass use day, twilight and night colors
 based on `sun.sun` elevation (the TC002 has no ambient-light sensor). The roof
-panels angle toward the upper-left sun. The two 2×2 windows cycle through left
-on, right on, both on and both off, staying in each state for seven seconds;
-their warm glow is slightly brighter at night. When both are off, a dim warm
-pixel suggests light in the hall behind the entrance door.
+panels sit one pixel farther left relative to the house, leaving the panel area
+free of roof outlines while keeping the right roof edge continuous. A grass
+strip runs beneath the facade. The two 2×2 windows cycle
+through left on, right on, both on and both off, staying in each state for five
+seconds; their warm glow is slightly brighter at night. When both are off, a
+dim warm pixel suggests light in the hall behind the entrance door.
+
+The compact house leaves two rows clear above its roof and rests on the grass.
+The value fields are widened to fit common readings such as `500W`, `23kW` and
+`100%`.
 
 Solar, grid, battery level and battery power changes update the app
-immediately. A one-second refresh drives the animations. The app's 10-second
+immediately. A five-second refresh drives the animations. The app's 10-second
 lifetime removes stale data if Home Assistant stops updating.
 
 No icon downloads are needed. The pushed app is named `energy_dashboard`;
@@ -139,12 +145,19 @@ Entladen gelb animiert.
 
 Haus, Fenster, Tür, Mast und Gras wechseln abhängig von der Sonnenhöhe in
 Home Assistant zwischen Tages-, Dämmerungs- und Nachtfarben. Der TC002 besitzt
-keinen Umgebungslichtsensor. Die beiden 2×2-Fenster wechseln alle sieben
-Sekunden zwischen linkem Fenster, rechtem Fenster, beiden Fenstern und
-ausgeschalteten Fenstern. Nachts leuchten die Fenster etwas heller. Wenn beide
-Fenster aus sind, zeigt ein schwaches warmes Pixel Licht im Flur an.
+keinen Umgebungslichtsensor. Die Dachmodule sitzen relativ zum Haus ein Pixel
+weiter links. Im Modulbereich ist keine Dachkontur sichtbar; die rechte
+Dachkante bleibt durchgehend. Ein Rasenstreifen verläuft unter der Fassade.
+Die beiden 2×2-Fenster wechseln alle fünf Sekunden
+zwischen linkem Fenster, rechtem Fenster, beiden Fenstern und ausgeschalteten
+Fenstern. Nachts leuchten die Fenster etwas heller. Wenn beide Fenster aus
+sind, zeigt ein schwaches warmes Pixel Licht im Flur an.
 
-Die Werte werden bei Sensoränderungen aktualisiert; eine Aktualisierung pro
-Sekunde steuert die Animation. Ohne Aktualisierung läuft die App nach
+Das kompakte Haus lässt über dem Dach zwei Pixelreihen frei und steht auf dem
+Rasen. Die Wertefelder sind verbreitert, damit typische Werte wie `500W`,
+`23kW` und `100%` hineinpassen.
+
+Die Werte werden bei Sensoränderungen aktualisiert; eine Aktualisierung alle
+fünf Sekunden steuert die Animation. Ohne Aktualisierung läuft die App nach
 10 Sekunden ab. Weitere technische Informationen zum TC002-Raster stehen in
 der offiziellen [AWTRIX-NG-Layout-Dokumentation](https://blueforcer.github.io/awtrix-ng/tc002/guides/layouts/).

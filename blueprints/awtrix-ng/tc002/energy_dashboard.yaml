@@ -1,14 +1,16 @@
 blueprint:
-  name: Home Energy Dashboard (AWTRIX NG TC002) / Energie-Dashboard V1.0
+  name: Home Energy Dashboard (AWTRIX NG TC002) / Energie-Dashboard V1.1
   description: |
-    Version / Version: V1.0
+    Version / Version: V1.1
 
     EN: A full-resolution energy illustration for the Ulanzi TC002 running
-    AWTRIX NG, using its 52 x 16 pixel layout. The centered house has solar
-    panels angled left toward the sun or moon at upper left, the battery at
-    lower left and the grid pole at right. House, windows, door, pole and grass
-    change tone with Home Assistant's sun elevation. The windows cycle through
-    left, right, both and off, seven seconds per state; a dim hall light appears
+    AWTRIX NG, using its 52 x 16 pixel layout. The centered, compact house has
+    solar panels angled left toward the sun or moon at upper left, one pixel
+    farther left relative to the house, leaving the roof's right outline
+    visible. It stands on the grass with space above its roof. The battery is
+    at lower left and the grid pole at right. House, windows, door, pole and
+    grass change tone with Home Assistant's sun elevation. The windows cycle through
+    left, right, both and off, five seconds per state; a dim hall light appears
     behind the door when both windows are off. At zero solar production, a moon
     appears; otherwise the sun rises in stages and animated pixels move left
     across the panels.
@@ -30,10 +32,13 @@ blueprint:
 
     DE: Das Energie-Dashboard nutzt die volle Auflösung des Ulanzi TC002 mit
     AWTRIX NG: 52 x 16 Pixel. Die Solarmodule am Hausdach sind nach links zur
-    Sonne oder zum Mond links oben geneigt. Die Batterie steht links unten, der
-    Strommast rechts. Haus, Fenster, Tür, Mast und Gras wechseln ihre Farben
-    passend zur Sonnenhöhe in Home Assistant. Die Fenster leuchten abwechselnd
-    links, rechts, beide oder gar nicht; jede Phase dauert sieben Sekunden.
+    Sonne oder zum Mond links oben geneigt und liegen relativ zum Haus ein Pixel
+    weiter links, sodass die rechte Dachkontur sichtbar bleibt. Das kompakte
+    Haus steht auf dem Rasen und lässt über dem Dach zwei Pixelreihen frei. Die
+    Batterie steht links unten, der Strommast rechts. Haus, Fenster, Tür, Mast
+    und Gras wechseln ihre Farben passend zur Sonnenhöhe in Home Assistant. Die
+    Fenster leuchten abwechselnd links, rechts, beide oder gar nicht; jede
+    Phase dauert fünf Sekunden.
     Sind beide Fenster aus, leuchtet hinter der Haustür ein schwaches Flurlicht.
     Bei 0 W erscheint der Mond, sonst geht die Sonne stufenweise auf und
     animierte Lichtpunkte bewegen sich nach links über die Module.
@@ -57,9 +62,9 @@ blueprint:
       außerdem die Animation des Batteriestroms.
 
     Es sind keine zusätzlichen Icons erforderlich. Aktualisiert wird bei
-    Sensoränderungen und jede Sekunde für Animationen. Tageslicht richtet sich
-    nach dem Standort in Home Assistant und dem Sensor sun.sun; der TC002 hat
-    keinen Umgebungslichtsensor. Ohne Aktualisierung läuft die App nach
+    Sensoränderungen und alle fünf Sekunden für Animationen. Tageslicht richtet
+    sich nach dem Standort in Home Assistant und dem Sensor sun.sun; der TC002
+    hat keinen Umgebungslichtsensor. Ohne Aktualisierung läuft die App nach
     10 Sekunden ab.
 
     By / Von https://github.com/foundnobetter/ha-blueprints
@@ -289,7 +294,7 @@ variables:
     {%- set battery_color = battery_soc_color if battery_valid else '#718096' %}
     {%- set phase = now().second %}
     {%- set unix_seconds = as_timestamp(now()) | int %}
-    {%- set window_phase = (unix_seconds // 7) % 4 %}
+    {%- set window_phase = (unix_seconds // 5) % 4 %}
     {%- set battery_fill_count = (battery_soc * 16 / 100) | round(0) | int %}
     {%- set motion = namespace(commands=[]) %}
     {%- if solar_stage == 'unknown' %}
@@ -304,7 +309,7 @@ variables:
       {%- set motion.commands = motion.commands + [['circleFill', 2, 3, 2, solar_color], ['line', 2, 0, 2, 0, solar_color], ['line', 0, 3, 0, 3, solar_color], ['line', 4, 3, 4, 3, solar_color], ['pixel', 1, 1, solar_color], ['pixel', 3, 1, solar_color]] %}
     {%- endif %}
     {%- if solar_valid and solar_watts > 0 %}
-      {%- set panel_cells = [(27, 1), (26, 2), (25, 3), (24, 4)] %}
+      {%- set panel_cells = [(26, 3), (25, 4), (27, 4), (24, 5)] %}
       {%- for offset in [0, 2, 4] %}
         {%- set point = (phase + offset) % 4 %}
         {%- set cell = panel_cells[point] %}
@@ -312,13 +317,13 @@ variables:
       {%- endfor %}
     {%- endif %}
     {%- if window_phase in [0, 2] %}
-      {%- set motion.commands = motion.commands + [['rectFill', 24, 8, 2, 2, window_light_color]] %}
+      {%- set motion.commands = motion.commands + [['rectFill', 25, 9, 2, 2, window_light_color]] %}
     {%- endif %}
     {%- if window_phase in [1, 2] %}
-      {%- set motion.commands = motion.commands + [['rectFill', 30, 8, 2, 2, window_light_color]] %}
+      {%- set motion.commands = motion.commands + [['rectFill', 29, 9, 2, 2, window_light_color]] %}
     {%- endif %}
     {%- if window_phase == 3 %}
-      {%- set motion.commands = motion.commands + [['pixel', 27, 14, hallway_color]] %}
+      {%- set motion.commands = motion.commands + [['pixel', 28, 13, hallway_color]] %}
     {%- endif %}
     {%- if grid_valid and grid_watts > tolerance %}
       {%- for offset in [0, 3, 6] %}
@@ -364,19 +369,19 @@ variables:
               ["rectFill", 1, 11, 4, 4, "#182536"],
               ["rectFill", 2, 9, 2, 1, battery_color],
               ["line", 6, 14, 22, 14, "#143A37"],
-              ["line", 22, 5, 28, 0, house_outline],
-              ["line", 28, 0, 34, 5, house_outline],
-              ["rectFill", 23, 5, 10, 11, house_color],
-              ["rect", 23, 5, 10, 11, house_outline],
-              ["line", 27, 1, 24, 4, "#252E39"],
-              ["line", 29, 1, 26, 4, "#252E39"],
-              ["line", 27, 1, 29, 1, "#3A4653"],
-              ["line", 26, 2, 28, 2, "#3A4653"],
-              ["line", 25, 3, 27, 3, "#3A4653"],
-              ["line", 24, 4, 26, 4, "#3A4653"],
-              ["rectFill", 24, 8, 2, 2, window_base_color],
-              ["rectFill", 30, 8, 2, 2, window_base_color],
-              ["rectFill", 27, 11, 2, 5, door_color],
+              ["line", 23, 6, 28, 2, house_outline],
+              ["line", 28, 2, 30, 4, house_outline],
+              ["line", 30, 4, 33, 6, house_outline],
+              ["rectFill", 24, 6, 8, 9, house_color],
+              ["rect", 24, 6, 8, 9, house_outline],
+              ["line", 26, 3, 24, 5, "#252E39"],
+              ["line", 28, 3, 26, 5, "#252E39"],
+              ["line", 26, 3, 28, 3, "#3A4653"],
+              ["line", 25, 4, 27, 4, "#3A4653"],
+              ["line", 24, 5, 26, 5, "#3A4653"],
+              ["rectFill", 25, 9, 2, 2, window_base_color],
+              ["rectFill", 29, 9, 2, 2, window_base_color],
+              ["rectFill", 27, 11, 2, 4, door_color],
               ["pixel", 28, 13, door_handle_color],
               ["pixel", 19, 15, grass_color],
               ["pixel", 20, 15, grass_color],
@@ -387,6 +392,7 @@ variables:
               ["pixel", 35, 15, grass_color],
               ["pixel", 36, 15, grass_color],
               ["pixel", 37, 15, grass_color],
+              ["line", 23, 15, 32, 15, grass_color],
               ["line", 33, 14, 50, 14, "#3B2938"],
               ["line", 51, 0, 51, 15, pole_color],
               ["line", 49, 3, 51, 3, pole_color],
@@ -402,7 +408,7 @@ variables:
           },
           {
             "id": "solar-power",
-            "box": [7, 0, 16, 7],
+            "box": [7, 0, 18, 5] if solar_text_align == 'start' else [5, 0, 20, 5],
             "text": solar_text,
             "font": "small",
             "color": solar_color,
@@ -412,7 +418,7 @@ variables:
           },
           {
             "id": "battery-charge",
-            "box": [7, 8, 13, 5],
+            "box": [7, 8, 16, 5],
             "text": battery_text,
             "font": "small",
             "color": battery_color,
@@ -422,7 +428,7 @@ variables:
           },
           {
             "id": "grid-power",
-            "box": [34, 8, 17, 5],
+            "box": [32, 8, 19, 5],
             "text": grid_text,
             "font": "small",
             "color": grid_color,
@@ -432,7 +438,7 @@ variables:
           },
           {
             "id": "home-consumption",
-            "box": [34, 1, 17, 5],
+            "box": [31, 0, 20, 5],
             "text": home_consumption_text,
             "font": "small",
             "color": "#E5D6B6",
@@ -451,7 +457,7 @@ triggers:
       - !input grid_power_sensor
       - !input battery_level_sensor
   - trigger: time_pattern
-    seconds: /1
+    seconds: /5
 
 conditions: []
 
