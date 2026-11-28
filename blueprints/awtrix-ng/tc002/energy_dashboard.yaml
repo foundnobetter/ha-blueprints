@@ -1,15 +1,16 @@
 blueprint:
-  name: Home Energy Dashboard (AWTRIX NG TC002) V0.3
+  name: Home Energy Dashboard (AWTRIX NG TC002) V0.4
   description: |
-    Version: V0.3
+    Version: V0.4
 
     A quiet, full-resolution energy illustration for the Ulanzi TC002 running
     AWTRIX NG. A nearly full-height house sits in the center, with solar panels
     on its upper-left roof, the battery at lower left and a power pole at right.
     The sun rises in stages with increasing solar production; at zero production
-    a moon appears. The battery fill and color show its charge level. Colored
-    pixels travel along the grid and battery connections to show flow direction.
-    There are no quadrant dividers or scrolling text.
+    a moon appears. Multiple sun-colored pixels move across dark solar panels.
+    The battery fill and color show its charge level; green/yellow pixels show
+    charging/discharging. Windows flicker subtly. There are no quadrant dividers
+    or scrolling text.
 
     **Sensor conventions**
     - Solar power: production in watts; negative values are treated as positive.
@@ -74,25 +75,25 @@ blueprint:
     threshold_high:
       name: Full sun threshold (W)
       description: At or above this production, the sun is full and yellow
-      default: 400
+      default: 10000
       selector:
         number:
           min: 0
-          max: 100000
+          max: 20000
           unit_of_measurement: W
           mode: slider
-          step: 10
+          step: 100
     threshold_low:
       name: Rising sun threshold (W)
       description: At or above this production, the orange rising sun moves to its middle stage
-      default: 100
+      default: 1000
       selector:
         number:
           min: 0
-          max: 100000
+          max: 10000
           unit_of_measurement: W
           mode: slider
-          step: 10
+          step: 100
     grid_tolerance:
       name: Grid neutral range (W)
       description: Grid values within +/- this range are shown as neutral
@@ -218,35 +219,43 @@ variables:
     {%- elif solar_stage == 'moon' %}
       {%- set motion.commands = motion.commands + [['circleFill', 2, 3, 2, '#AFC4D8'], ['circleFill', 3, 2, 2, '#050914']] %}
     {%- elif solar_stage == 'dawn' %}
-      {%- set motion.commands = motion.commands + [['circleFill', 2, 5, 1, solar_color], ['rectFill', 0, 5, 5, 2, '#050914'], ['line', 0, 5, 4, 5, solar_color], ['pixel', 2, 3, solar_color]] %}
+      {%- set motion.commands = motion.commands + [['circleFill', 2, 5, 2, solar_color], ['rectFill', 0, 6, 5, 2, '#050914'], ['line', 1, 5, 3, 5, solar_color]] %}
     {%- elif solar_stage == 'rising' %}
-      {%- set motion.commands = motion.commands + [['circleFill', 2, 4, 2, solar_color], ['rectFill', 0, 4, 5, 3, '#050914'], ['line', 0, 4, 4, 4, solar_color], ['line', 2, 1, 2, 2, solar_color]] %}
+      {%- set motion.commands = motion.commands + [['circleFill', 2, 4, 2, solar_color], ['rectFill', 0, 5, 5, 2, '#050914'], ['line', 1, 5, 3, 5, solar_color], ['line', 2, 1, 2, 1, solar_color]] %}
     {%- else %}
       {%- set motion.commands = motion.commands + [['circleFill', 2, 3, 2, solar_color], ['line', 2, 0, 2, 0, solar_color], ['line', 0, 3, 0, 3, solar_color], ['line', 4, 3, 4, 3, solar_color], ['pixel', 1, 1, solar_color], ['pixel', 3, 1, solar_color]] %}
     {%- endif %}
     {%- if solar_valid and solar_watts > 0 %}
-      {%- set motion.commands = motion.commands + [['pixel', 22 + (phase % 6), 4, '#80F4D1']] %}
+      {%- for offset in [0, 2, 4] %}
+        {%- set point = (phase + offset) % 6 %}
+        {%- set motion.commands = motion.commands + [['pixel', 24 + point, 4, solar_color]] %}
+      {%- endfor %}
+    {%- endif %}
+    {%- if phase % 8 in [0, 1] %}
+      {%- set motion.commands = motion.commands + [['pixel', 24, 8, '#8A765B']] %}
+    {%- elif phase % 8 == 4 %}
+      {%- set motion.commands = motion.commands + [['pixel', 31, 9, '#8A765B']] %}
     {%- endif %}
     {%- if grid_valid and grid_watts > tolerance %}
       {%- for offset in [0, 3, 6] %}
-        {%- set point = (phase + offset) % 15 %}
-        {%- set motion.commands = motion.commands + [['pixel', 47 - point, 12, grid_color]] %}
+        {%- set point = (phase + offset) % 16 %}
+        {%- set motion.commands = motion.commands + [['pixel', 49 - point, 12, grid_color]] %}
       {%- endfor %}
     {%- elif grid_valid and grid_watts < -tolerance %}
       {%- for offset in [0, 3, 6] %}
-        {%- set point = (phase + offset) % 15 %}
-        {%- set motion.commands = motion.commands + [['pixel', 33 + point, 12, grid_color]] %}
+        {%- set point = (phase + offset) % 16 %}
+        {%- set motion.commands = motion.commands + [['pixel', 34 + point, 12, grid_color]] %}
       {%- endfor %}
     {%- endif %}
     {%- if battery_power_valid and battery_power > battery_tolerance %}
       {%- for offset in [0, 3, 6] %}
-        {%- set point = (phase + offset) % 13 %}
-        {%- set motion.commands = motion.commands + [['pixel', 19 - point, 14, '#43E6B5']] %}
+        {%- set point = (phase + offset) % 15 %}
+        {%- set motion.commands = motion.commands + [['pixel', 21 - point, 14, '#4ADE80']] %}
       {%- endfor %}
     {%- elif battery_power_valid and battery_power < -battery_tolerance %}
       {%- for offset in [0, 3, 6] %}
-        {%- set point = (phase + offset) % 13 %}
-        {%- set motion.commands = motion.commands + [['pixel', 7 + point, 14, '#43E6B5']] %}
+        {%- set point = (phase + offset) % 15 %}
+        {%- set motion.commands = motion.commands + [['pixel', 7 + point, 14, '#F6C85F']] %}
       {%- endfor %}
     {%- endif %}
     {%- set fill_cells = [(1, 14), (2, 14), (3, 14), (4, 14), (1, 13), (2, 13), (3, 13), (4, 13), (1, 12), (2, 12), (3, 12), (4, 12), (1, 11), (2, 11), (3, 11), (4, 11)] %}
@@ -270,25 +279,25 @@ variables:
               ["rect", 0, 10, 6, 6, battery_color],
               ["rectFill", 1, 11, 4, 4, "#182536"],
               ["rectFill", 2, 9, 2, 1, battery_color],
-              ["line", 6, 14, 20, 14, "#143A37"],
-              ["line", 20, 5, 26, 0, "#AFC4D8"],
-              ["line", 26, 0, 32, 5, "#AFC4D8"],
-              ["rectFill", 21, 5, 10, 11, "#101A28"],
-              ["rect", 21, 5, 10, 11, "#AFC4D8"],
-              ["rectFill", 22, 3, 6, 2, "#0E3A43"],
-              ["rect", 22, 3, 6, 2, "#43AFA2"],
-              ["line", 24, 3, 24, 4, "#43AFA2"],
-              ["line", 26, 3, 26, 4, "#43AFA2"],
-              ["rectFill", 22, 8, 2, 2, "#243247"],
-              ["rectFill", 28, 8, 2, 2, "#243247"],
-              ["rectFill", 25, 11, 2, 5, "#243247"],
-              ["pixel", 26, 13, "#F6C85F"],
-              ["line", 31, 12, 49, 12, "#3B2938"],
-              ["line", 50, 0, 50, 15, "#526A81"],
-              ["line", 48, 3, 51, 3, "#526A81"],
-              ["line", 48, 6, 51, 6, "#526A81"],
-              ["line", 49, 9, 51, 9, "#526A81"],
-              ["line", 48, 15, 51, 15, "#526A81"]
+              ["line", 6, 14, 22, 14, "#143A37"],
+              ["line", 22, 5, 28, 0, "#AFC4D8"],
+              ["line", 28, 0, 34, 5, "#AFC4D8"],
+              ["rectFill", 23, 5, 10, 11, "#101A28"],
+              ["rect", 23, 5, 10, 11, "#AFC4D8"],
+              ["rectFill", 24, 3, 6, 2, "#252E39"],
+              ["rect", 24, 3, 6, 2, "#3A4653"],
+              ["line", 26, 3, 26, 4, "#3A4653"],
+              ["line", 28, 3, 28, 4, "#3A4653"],
+              ["rectFill", 24, 8, 2, 2, "#243247"],
+              ["rectFill", 30, 8, 2, 2, "#243247"],
+              ["rectFill", 27, 11, 2, 5, "#243247"],
+              ["pixel", 28, 13, "#8A765B"],
+              ["line", 33, 12, 50, 12, "#3B2938"],
+              ["line", 51, 0, 51, 15, "#526A81"],
+              ["line", 49, 3, 51, 3, "#526A81"],
+              ["line", 49, 6, 51, 6, "#526A81"],
+              ["line", 50, 9, 51, 9, "#526A81"],
+              ["line", 49, 15, 51, 15, "#526A81"]
             ]
           },
           {
@@ -318,7 +327,7 @@ variables:
           },
           {
             "id": "grid-power",
-            "box": [33, 6, 15, 5],
+            "box": [34, 6, 17, 5],
             "text": grid_text,
             "font": "small",
             "color": grid_color,
