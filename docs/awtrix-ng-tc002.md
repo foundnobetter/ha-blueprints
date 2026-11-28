@@ -13,9 +13,9 @@ is at lower left, and the power pole is at right.
 
 ## Home Energy Dashboard
 
-Current version: **V0.5**
+Current version: **V0.6**
 
-[![Import Home Energy Dashboard V0.5](https://img.shields.io/badge/Import-Energy%20Dashboard%20V0.5-blue?style=flat-square)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Ffoundnobetter%2Fha-blueprints%2Fmain%2Fblueprints%2Fawtrix-ng%2Ftc002%2Fenergy_dashboard.yaml)
+[![Import Home Energy Dashboard V0.6](https://img.shields.io/badge/Import-Energy%20Dashboard%20V0.6-blue?style=flat-square)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Ffoundnobetter%2Fha-blueprints%2Fmain%2Fblueprints%2Fawtrix-ng%2Ftc002%2Fenergy_dashboard.yaml)
 
 Select the TC002 and the four sensors:
 
@@ -29,11 +29,13 @@ grid and battery power reading are all required; if one is missing or invalid,
 the value displays `--`. Power sensors must report watts. Battery-level
 readings are clamped to 0–100%.
 
-The solar value is left-aligned with the battery percentage when PV is zero.
-With production, it is right-aligned in the same fixed box so longer values
-grow to the left. The house-consumption value sits at upper right, above the
-grid value. The grid line and its moving flow pixels share the battery line's
-height. All values use static boxes and do not scroll.
+The four values align in two rows: PV and house consumption share the upper
+row; battery percentage and grid power share the lower row. The solar value
+is left-aligned with the battery percentage when PV is zero. With production,
+it is right-aligned in the same fixed box so longer values grow to the left.
+The house-consumption value sits above the grid value. The grid line and its
+moving flow pixels share the battery line's height. All values use static boxes
+and do not scroll.
 
 At exactly 0 W, the solar symbol is a moon. As production rises above zero, an
 orange sun rises in stages; at the configured high threshold it becomes a full
@@ -48,10 +50,11 @@ and export green. Battery-flow pixels are green while charging and yellow while
 discharging.
 
 House, windows, door, power pole and grass use day, twilight and night colors
-based on `sun.sun` elevation (the TC002 has no ambient-light sensor). The two
-2×2 windows cycle through left on, right on, both on and both off, staying in
-each state for seven seconds. When both are off, a dim warm pixel suggests
-light in the hall behind the entrance door.
+based on `sun.sun` elevation (the TC002 has no ambient-light sensor). The roof
+panels angle toward the upper-left sun. The two 2×2 windows cycle through left
+on, right on, both on and both off, staying in each state for seven seconds;
+their warm glow is slightly brighter at night. When both are off, a dim warm
+pixel suggests light in the hall behind the entrance door.
 
 Solar, grid, battery level and battery power changes update the app
 immediately. A one-second refresh drives the animations. The app's 10-second

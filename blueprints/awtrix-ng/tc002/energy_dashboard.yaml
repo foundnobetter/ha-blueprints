@@ -1,7 +1,7 @@
 blueprint:
-  name: Home Energy Dashboard (AWTRIX NG TC002) V0.5
+  name: Home Energy Dashboard (AWTRIX NG TC002) V0.6
   description: |
-    Version: V0.5
+    Version: V0.6
 
     A full-resolution energy illustration for the Ulanzi TC002 running AWTRIX
     NG, using its 52 x 16 pixel layout. The centered house has solar panels on
@@ -224,32 +224,32 @@ variables:
     {%- endif %}
     {%- set sun_elevation = state_attr('sun.sun', 'elevation') | float(-90) %}
     {%- if sun_elevation >= 5 %}
-      {%- set house_color = '#C5B28D' %}
-      {%- set house_outline = '#E5D6B6' %}
+      {%- set house_color = '#F0F1F0' %}
+      {%- set house_outline = '#F6F6F5' %}
       {%- set window_base_color = '#665944' %}
-      {%- set window_light_color = '#685638' %}
-      {%- set door_color = '#78634B' %}
-      {%- set door_handle_color = '#A18A65' %}
+      {%- set window_light_color = '#625335' %}
+      {%- set door_color = '#858988' %}
+      {%- set door_handle_color = '#B4B8B8' %}
       {%- set hallway_color = '#403528' %}
       {%- set pole_color = '#98A49D' %}
       {%- set grass_color = '#477548' %}
     {%- elif sun_elevation >= -6 %}
-      {%- set house_color = '#85745A' %}
-      {%- set house_outline = '#A99A7F' %}
+      {%- set house_color = '#A0A2A2' %}
+      {%- set house_outline = '#A9ABAB' %}
       {%- set window_base_color = '#40392E' %}
-      {%- set window_light_color = '#59482F' %}
-      {%- set door_color = '#554939' %}
-      {%- set door_handle_color = '#827154' %}
+      {%- set window_light_color = '#5C4B32' %}
+      {%- set door_color = '#606565' %}
+      {%- set door_handle_color = '#8C9090' %}
       {%- set hallway_color = '#352C23' %}
       {%- set pole_color = '#68736F' %}
       {%- set grass_color = '#334536' %}
     {%- else %}
-      {%- set house_color = '#403B33' %}
-      {%- set house_outline = '#777D83' %}
+      {%- set house_color = '#5A5D5F' %}
+      {%- set house_outline = '#65686A' %}
       {%- set window_base_color = '#282B2E' %}
-      {%- set window_light_color = '#50432E' %}
-      {%- set door_color = '#2B2A28' %}
-      {%- set door_handle_color = '#716D65' %}
+      {%- set window_light_color = '#6C5939' %}
+      {%- set door_color = '#3E4244' %}
+      {%- set door_handle_color = '#737777' %}
       {%- set hallway_color = '#30271F' %}
       {%- set pole_color = '#465159' %}
       {%- set grass_color = '#222D25' %}
@@ -274,9 +274,11 @@ variables:
       {%- set motion.commands = motion.commands + [['circleFill', 2, 3, 2, solar_color], ['line', 2, 0, 2, 0, solar_color], ['line', 0, 3, 0, 3, solar_color], ['line', 4, 3, 4, 3, solar_color], ['pixel', 1, 1, solar_color], ['pixel', 3, 1, solar_color]] %}
     {%- endif %}
     {%- if solar_valid and solar_watts > 0 %}
+      {%- set panel_cells = [(27, 1), (28, 2), (29, 3), (30, 4)] %}
       {%- for offset in [0, 2, 4] %}
-        {%- set point = (phase + offset) % 6 %}
-        {%- set motion.commands = motion.commands + [['pixel', 24 + point, 4, solar_color]] %}
+        {%- set point = 3 - ((phase + offset) % 4) %}
+        {%- set cell = panel_cells[point] %}
+        {%- set motion.commands = motion.commands + [['pixel', cell[0], cell[1], solar_color]] %}
       {%- endfor %}
     {%- endif %}
     {%- if window_phase in [0, 2] %}
@@ -336,10 +338,12 @@ variables:
               ["line", 28, 0, 34, 5, house_outline],
               ["rectFill", 23, 5, 10, 11, house_color],
               ["rect", 23, 5, 10, 11, house_outline],
-              ["rectFill", 24, 3, 6, 2, "#252E39"],
-              ["rect", 24, 3, 6, 2, "#3A4653"],
-              ["line", 26, 3, 26, 4, "#3A4653"],
-              ["line", 28, 3, 28, 4, "#3A4653"],
+              ["line", 27, 1, 30, 4, "#252E39"],
+              ["line", 29, 1, 32, 4, "#252E39"],
+              ["line", 27, 1, 29, 1, "#3A4653"],
+              ["line", 28, 2, 30, 2, "#3A4653"],
+              ["line", 29, 3, 31, 3, "#3A4653"],
+              ["line", 30, 4, 32, 4, "#3A4653"],
               ["rectFill", 24, 8, 2, 2, window_base_color],
               ["rectFill", 30, 8, 2, 2, window_base_color],
               ["rectFill", 27, 11, 2, 5, door_color],
@@ -388,7 +392,7 @@ variables:
           },
           {
             "id": "grid-power",
-            "box": [34, 6, 17, 5],
+            "box": [34, 8, 17, 5],
             "text": grid_text,
             "font": "small",
             "color": grid_color,
@@ -398,7 +402,7 @@ variables:
           },
           {
             "id": "home-consumption",
-            "box": [34, 0, 17, 5],
+            "box": [34, 1, 17, 5],
             "text": home_consumption_text,
             "font": "small",
             "color": "#E5D6B6",
