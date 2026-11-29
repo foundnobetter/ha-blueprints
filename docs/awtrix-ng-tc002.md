@@ -17,10 +17,10 @@ frames.
 
 ## Home Energy Dashboard
 
-Current version: **V1.6**
-Dashboard script: **V1.6**
+Current version: **V1.8**
+Dashboard script: **V1.7**
 
-[![Import Home Energy Dashboard V1.6](https://img.shields.io/badge/Import-Energy%20Dashboard%20V1.6-blue?style=flat-square)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Ffoundnobetter%2Fha-blueprints%2Fmain%2Fblueprints%2Fawtrix-ng%2Ftc002%2Fenergy_dashboard.yaml)
+[![Import Home Energy Dashboard V1.8](https://img.shields.io/badge/Import-Energy%20Dashboard%20V1.8-blue?style=flat-square)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Ffoundnobetter%2Fha-blueprints%2Fmain%2Fblueprints%2Fawtrix-ng%2Ftc002%2Fenergy_dashboard.yaml)
 
 ### Installation
 
@@ -86,21 +86,41 @@ Power values use one consistent format: whole watts below 999.5 W, one decimal
 in kW below 9.95 kW, and whole kW from 9.95 kW. Rounding is commercial
 (half away from zero).
 
+### Demo scenarios
+
+Demo mode is off by default. With it off, live sensors are used. With it on,
+the selected preset is sent to MQTT on the next heartbeat; live sensor changes
+are ignored. The demo cases use fixed thresholds so their colors and flows are
+predictable.
+
+| Scenario | PV (W) | Grid (W) | Battery power (W) | Charge | Sun elevation | House (W) |
+|---|---:|---:|---:|---:|---:|---:|
+| Sunny day, charging, 500 W house load | 6000 | 0 | +5500 | 70% | 45° | 500 |
+| Sunny day, exporting to grid | 5000 | -2800 | 0 | 100% | 40° | 2200 |
+| Twilight, battery discharging | 300 | +500 | -700 | 35% | 0° | 1500 |
+| Night, grid import and battery discharge | 0 | +1000 | -500 | 25% | -20° | 1500 |
+| Sunny day without storage | 900 | +400 | — | — | 25° | 1300 |
+
+With storage, house load is PV + grid − battery power. Without storage, it is
+PV + grid. Battery power is positive while charging and negative while
+discharging.
+
 ### Layout and animation
 
 The house is centered, solar is at upper left, the optional battery is at
 lower left, and grid is at the right. A sun or crescent moon reflects
 astronomical day/night from `sun.sun`; solar production changes the sun's
 color. It is a filled quarter-circle in the upper-left corner, with no rays.
-House, windows, door, pole and grass follow a coordinated day, twilight and
-night palette.
+During day and twilight, windows and door stay dark and static; their subtle
+lighting animation runs only at night. House, pole and grass follow a
+coordinated day, twilight and night palette.
 
 Energy-flow particles are animated locally by the TC002 script. The display
 draws at its own frame rate (about 40 frames per second while the script is
 shown); Home Assistant publishes only when an input sensor or `sun.sun`
-changes, plus a one-minute heartbeat. Particles move one pixel every 150 ms
-across the full line, with their trails running out at each end. The solar
-panel highlight advances every 300 ms, half as fast as the flow particles.
+changes, plus a one-minute heartbeat. Flow dots move one pixel every 150 ms,
+remain within the line, and have gaps between them. The solar panel highlight
+advances every 600 ms, half as fast as before.
 This keeps smooth animation independent of sensor update frequency. Grid
 power is shown as a magnitude:
 coral flow toward the house means import, while green flow away from it means
@@ -191,20 +211,39 @@ Leistungswerte werden einheitlich formatiert: ganze Watt unter 999,5 W, eine
 Nachkommastelle in kW unter 9,95 kW und ganze kW ab 9,95 kW. Es wird
 kaufmännisch gerundet.
 
+### Demo-Szenarien
+
+Der Demo-Modus ist standardmäßig aus. Dann werden Live-Sensoren verwendet.
+Ist er eingeschaltet, wird das gewählte Szenario beim nächsten Heartbeat per
+MQTT gesendet; Änderungen der Live-Sensoren werden ignoriert. Feste
+Schwellenwerte sorgen für vorhersehbare Farben und Energieflüsse.
+
+| Szenario | PV (W) | Netz (W) | Batterieleistung (W) | Ladung | Sonnenhöhe | Haus (W) |
+|---|---:|---:|---:|---:|---:|---:|
+| Sonnentag, Laden, 500 W Hausverbrauch | 6000 | 0 | +5500 | 70 % | 45° | 500 |
+| Sonnentag, Einspeisung ins Netz | 5000 | -2800 | 0 | 100 % | 40° | 2200 |
+| Dämmerung, Speicher entlädt | 300 | +500 | -700 | 35 % | 0° | 1500 |
+| Nacht, Netzbezug und Speicherentladung | 0 | +1000 | -500 | 25 % | -20° | 1500 |
+| Sonnentag ohne Speicher | 900 | +400 | — | — | 25° | 1300 |
+
+Mit Speicher gilt: Hausverbrauch = PV + Netz − Batterieleistung. Ohne Speicher
+gilt: PV + Netz. Positive Batterieleistung bedeutet Laden, negative Entladen.
+
 ### Layout und Animation
 
 Das Haus steht mittig, Solar oben links, die optionale Batterie unten links
 und das Netz rechts. `sun.sun` bestimmt anhand des astronomischen Tageslaufs,
 ob Sonne oder Mondsichel erscheint. Die Sonne ist ein gefüllter Viertelkreis
-ohne Strahlen in der linken oberen Ecke. Haus, Fenster,
-Tür, Mast und Gras verwenden abgestimmte Tag-, Dämmerungs- und Nachtfarben.
+ohne Strahlen in der linken oberen Ecke. Fenster und Tür bleiben tagsüber und
+bei Dämmerung dunkel und statisch; nur nachts werden sie dezent animiert.
+Haus, Mast und Gras verwenden abgestimmte Tag-, Dämmerungs- und Nachtfarben.
 
 Die Energieflüsse werden lokal vom Skript auf dem TC002 animiert. Das Display
 zeichnet mit seiner eigenen Bildrate (etwa 40 Bilder pro Sekunde, solange das
-Skript angezeigt wird). Die Partikel bewegen sich alle 150 ms über die ganze
-Linie; ihre Schweife laufen an beiden Enden aus. Die Markierung auf den
-Solarmodulen wechselt alle 300 ms und damit halb so schnell wie die
-Flusspartikel. Home Assistant veröffentlicht nur bei Änderung eines
+Skript angezeigt wird). Die Flusspunkte bewegen sich alle 150 ms, bleiben
+innerhalb der Linie und haben Zwischenräume. Die Markierung auf den
+Solarmodulen wechselt alle 600 ms und damit halb so schnell wie zuvor.
+Home Assistant veröffentlicht nur bei Änderung eines
 Eingangssensors oder von `sun.sun` sowie zusätzlich einen Heartbeat pro Minute.
 So bleibt die Animation unabhängig von der Aktualisierungsrate der Sensoren
 flüssig. Die Netzleistung wird als Betrag angezeigt: Korallfarbene Bewegung

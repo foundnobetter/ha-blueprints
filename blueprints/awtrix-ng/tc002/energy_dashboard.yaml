@@ -1,24 +1,25 @@
 blueprint:
-  name: Home Energy Dashboard (AWTRIX NG TC002) / Energie-Dashboard V1.6
+  name: Home Energy Dashboard (AWTRIX NG TC002) / Energie-Dashboard V1.8
   description: |
-    Version / Version: V1.6
+    Version / Version: V1.8
 
     EN: Local energy dashboard for AWTRIX NG on the TC002. Install
     `scripts/awtrix-ng/tc002/energy_dashboard.be` on the display and set its
     MQTT topic to the same topic selected below. Requires the Home Assistant
     MQTT integration, the Sun integration and a configured location. Home
     Assistant sends sensor updates on changes and a one-minute heartbeat;
-    animation runs locally on the display. Without the script, no dashboard
-    or warning can appear. Installation, sensor details, layout and
-    troubleshooting: [TC002 guide](https://github.com/foundnobetter/ha-blueprints/blob/main/docs/awtrix-ng-tc002.md).
+    animation runs locally on the display. Demo mode sends preset scenarios;
+    when off, live sensor values are used. Without the script, no dashboard
+    or warning can appear. Details: [TC002 guide](https://github.com/foundnobetter/ha-blueprints/blob/main/docs/awtrix-ng-tc002.md).
 
     DE: Lokales Energiedashboard für AWTRIX NG auf dem TC002. Installiere
     `scripts/awtrix-ng/tc002/energy_dashboard.be` auf dem Display und trage
     dort dasselbe MQTT-Topic wie unten ein. Benötigt die MQTT-Integration,
     die Sun-Integration und einen eingerichteten Standort. Home Assistant
     sendet Messwerte bei Änderungen und minütlich als Heartbeat; die Animation
-    läuft lokal auf dem Display. Ohne Skript sind weder Dashboard noch ein
-    Hinweis sichtbar. Installation, Sensoren, Layout und Fehlersuche:
+    läuft lokal auf dem Display. Im Demo-Modus werden Beispielszenarien
+    gesendet, sonst Live-Sensorwerte. Ohne Skript sind weder Dashboard noch
+    ein Hinweis sichtbar. Details:
     [TC002-Anleitung](https://github.com/foundnobetter/ha-blueprints/blob/main/docs/awtrix-ng-tc002.md).
 
     By / Von https://github.com/foundnobetter/ha-blueprints
@@ -32,9 +33,40 @@ blueprint:
       selector:
         text:
           type: text
+    demo_mode:
+      name: Demo mode / Demo-Modus
+      description: "EN: Off uses live sensors; on sends the selected preset. DE: Aus nutzt Live-Sensoren, ein sendet das gewählte Szenario."
+      default: false
+      selector:
+        boolean:
+    demo_scenario:
+      name: Demo scenario / Demo-Szenario
+      description: "EN: Preset values are sent while demo mode is on. DE: Festgelegte Werte werden gesendet, solange der Demo-Modus aktiv ist."
+      default: sunny_storage_500
+      visible:
+        field: demo_mode
+        value: true
+      selector:
+        select:
+          mode: dropdown
+          options:
+            - label: "DEMO: Sonnentag mit Speicher und 500 W Hausverbrauch"
+              value: sunny_storage_500
+            - label: "DEMO: Sonnentag mit Netzeinspeisung"
+              value: sunny_export
+            - label: "DEMO: Dämmerung mit Speicherentladung"
+              value: twilight_battery
+            - label: "DEMO: Nacht mit Netzbezug und Speicher"
+              value: night_battery
+            - label: "DEMO: Sonnentag ohne Speicher"
+              value: sunny_no_storage
     solar_power_sensor:
       name: Solar power sensor / Solarleistungssensor
-      description: "EN: Current solar production in W. Required with grid power for house consumption; battery power is also required when storage is enabled. DE: Aktuelle Solarerzeugung in W. Zusammen mit Netzleistung für den Hausverbrauch erforderlich; mit Speicher wird auch die Batterieleistung benötigt."
+      description: "EN: Live PV production in W. DE: Live-Solarerzeugung in W."
+      default: null
+      visible:
+        field: demo_mode
+        value: false
       selector:
         entity:
           filter:
@@ -43,7 +75,11 @@ blueprint:
           multiple: false
     grid_power_sensor:
       name: Grid power sensor / Netzleistungssensor
-      description: "EN: Grid power in W (positive = import, negative = export). Required with PV for house consumption; battery power is also required when storage is enabled. DE: Netzleistung in W (positiv = Bezug, negativ = Einspeisung). Zusammen mit PV für den Hausverbrauch erforderlich; mit Speicher wird auch die Batterieleistung benötigt."
+      description: "EN: Live grid power in W (positive import, negative export). DE: Live-Netzleistung in W (positiv Bezug, negativ Einspeisung)."
+      default: null
+      visible:
+        field: demo_mode
+        value: false
       selector:
         entity:
           filter:
@@ -52,8 +88,11 @@ blueprint:
           multiple: false
     no_pv_storage:
       name: I have no PV storage / Ich habe keinen Speicher
-      description: "EN: Check this if your PV system has no battery. Battery inputs and graphics are hidden, battery sensors are not queried, and solar power is centered on the left. DE: Aktiviere diese Option, wenn deine PV-Anlage keinen Speicher hat. Batterie-Eingaben und -Anzeige werden ausgeblendet, Batteriesensoren nicht abgefragt und die Solarleistung erscheint mittig links."
+      description: "EN: Enable for a live system without a battery. DE: Aktivieren, wenn das Live-System keinen Speicher hat."
       default: false
+      visible:
+        field: demo_mode
+        value: false
       selector:
         boolean:
     battery_level_sensor:
@@ -61,8 +100,10 @@ blueprint:
       description: "EN: Battery charge in percent; used only for the battery graphic and percentage, not house consumption. DE: Ladezustand der Batterie in Prozent; nur für Grafik und Prozentwert, nicht für den Hausverbrauch."
       default: null
       visible:
-        field: no_pv_storage
-        value: false
+        - field: demo_mode
+          value: false
+        - field: no_pv_storage
+          value: false
       selector:
         entity:
           filter:
@@ -74,8 +115,10 @@ blueprint:
       description: "EN: Positive = charging, negative = discharging. Required with storage for house consumption; also animates battery flow. DE: Positiv = Laden, negativ = Entladen. Mit Speicher für den Hausverbrauch erforderlich; steuert auch den Batteriestrom."
       default: null
       visible:
-        field: no_pv_storage
-        value: false
+        - field: demo_mode
+          value: false
+        - field: no_pv_storage
+          value: false
       selector:
         entity:
           filter:
@@ -86,6 +129,9 @@ blueprint:
       name: Full sun threshold / Schwelle für volle Sonne (W)
       description: "EN: At or above this production, the sun is full and yellow. DE: Ab dieser Leistung erscheint die Sonne vollständig und gelb."
       default: 10000
+      visible:
+        field: demo_mode
+        value: false
       selector:
         number:
           min: 0
@@ -97,6 +143,9 @@ blueprint:
       name: Rising sun threshold / Schwelle für aufgehende Sonne (W)
       description: "EN: At or above this production, the orange rising sun moves to its middle stage. DE: Ab dieser Leistung erreicht die orange aufgehende Sonne ihre mittlere Stufe."
       default: 1000
+      visible:
+        field: demo_mode
+        value: false
       selector:
         number:
           min: 0
@@ -108,6 +157,9 @@ blueprint:
       name: Grid neutral range / Neutralbereich des Netzes (W)
       description: "EN: Grid values within +/- this range are shown as neutral. DE: Netzwerte innerhalb dieses +/- Bereichs gelten als neutral."
       default: 20
+      visible:
+        field: demo_mode
+        value: false
       selector:
         number:
           min: 0
@@ -120,8 +172,10 @@ blueprint:
       description: "EN: Battery power within +/- this range is shown as idle. DE: Batterieleistung innerhalb dieses +/- Bereichs gilt als inaktiv."
       default: 5
       visible:
-        field: no_pv_storage
-        value: false
+        - field: demo_mode
+          value: false
+        - field: no_pv_storage
+          value: false
       selector:
         number:
           min: 0
@@ -134,6 +188,8 @@ mode: single
 
 variables:
   state_topic: !input state_topic
+  demo_mode: !input demo_mode
+  demo_scenario: !input demo_scenario
   solar_sensor: !input solar_power_sensor
   grid_sensor: !input grid_power_sensor
   no_pv_storage: !input no_pv_storage
@@ -144,18 +200,50 @@ variables:
   grid_tolerance: !input grid_tolerance
   battery_power_tolerance: !input battery_power_tolerance
   data_payload: >-
-    {{ {
-      "solar": (states(solar_sensor) | float(0) | abs) if (states(solar_sensor) | is_number) else none,
-      "grid": (states(grid_sensor) | float(0)) if (states(grid_sensor) | is_number) else none,
-      "battery_soc": (states(battery_sensor) | float(0)) if not no_pv_storage and battery_sensor is not none and (states(battery_sensor) | is_number) else none,
-      "battery_power": (states(battery_power_sensor) | float(0)) if not no_pv_storage and battery_power_sensor is not none and (states(battery_power_sensor) | is_number) else none,
-      "sun_elevation": (state_attr('sun.sun', 'elevation') | float(0)) if (state_attr('sun.sun', 'elevation') | is_number) else none,
-      "no_storage": no_pv_storage,
-      "solar_low": threshold_low | float(1000),
-      "solar_high": threshold_high | float(10000),
-      "grid_tolerance": grid_tolerance | float(20),
-      "battery_tolerance": battery_power_tolerance | float(5)
-    } | to_json }}
+    {% if demo_mode %}
+      {% set scenarios = {
+        "sunny_storage_500": {
+          "solar": 6000, "grid": 0, "battery_soc": 70, "battery_power": 5500,
+          "sun_elevation": 45, "no_storage": false
+        },
+        "sunny_export": {
+          "solar": 5000, "grid": -2800, "battery_soc": 100, "battery_power": 0,
+          "sun_elevation": 40, "no_storage": false
+        },
+        "twilight_battery": {
+          "solar": 300, "grid": 500, "battery_soc": 35, "battery_power": -700,
+          "sun_elevation": 0, "no_storage": false
+        },
+        "night_battery": {
+          "solar": 0, "grid": 1000, "battery_soc": 25, "battery_power": -500,
+          "sun_elevation": -20, "no_storage": false
+        },
+        "sunny_no_storage": {
+          "solar": 900, "grid": 400, "battery_soc": none, "battery_power": none,
+          "sun_elevation": 25, "no_storage": true
+        }
+      } %}
+      {% set values = scenarios.get(demo_scenario, scenarios["sunny_storage_500"]) %}
+      {{ values | combine({
+        "solar_low": 1000,
+        "solar_high": 10000,
+        "grid_tolerance": 20,
+        "battery_tolerance": 5
+      }) | to_json }}
+    {% else %}
+      {{ {
+        "solar": (states(solar_sensor) | float(0) | abs) if solar_sensor is not none and (states(solar_sensor) | is_number) else none,
+        "grid": (states(grid_sensor) | float(0)) if grid_sensor is not none and (states(grid_sensor) | is_number) else none,
+        "battery_soc": (states(battery_sensor) | float(0)) if not no_pv_storage and battery_sensor is not none and (states(battery_sensor) | is_number) else none,
+        "battery_power": (states(battery_power_sensor) | float(0)) if not no_pv_storage and battery_power_sensor is not none and (states(battery_power_sensor) | is_number) else none,
+        "sun_elevation": (state_attr('sun.sun', 'elevation') | float(0)) if (state_attr('sun.sun', 'elevation') | is_number) else none,
+        "no_storage": no_pv_storage,
+        "solar_low": threshold_low | float(1000),
+        "solar_high": threshold_high | float(10000),
+        "grid_tolerance": grid_tolerance | float(20),
+        "battery_tolerance": battery_power_tolerance | float(5)
+      } | to_json }}
+    {% endif %}
 
 triggers:
   - trigger: event
@@ -172,7 +260,7 @@ conditions:
   - condition: template
     value_template: >-
       {{ trigger.id != 'data_change' or
-         trigger.event.data.entity_id in [solar_sensor, grid_sensor, battery_sensor, battery_power_sensor, 'sun.sun'] }}
+         (not demo_mode and trigger.event.data.entity_id in [solar_sensor, grid_sensor, battery_sensor, battery_power_sensor, 'sun.sun']) }}
 
 actions:
   - if:

@@ -1,6 +1,6 @@
 # @name    EnergyDashboard
 # @desc    TC002 energy dashboard with locally animated power flows
-# @version 1.6
+# @version 1.7
 # @display 52x16
 # @config  topic text "MQTT data topic" default="ha_blueprints/tc002/energy_dashboard" help="Must match the Home Assistant blueprint"
 
@@ -190,24 +190,24 @@ class EnergyDashboard
       self.house_color = 0xA0A2A2
       self.house_outline = 0xA9ABAB
       self.window_base_color = 0x40392E
-      self.door_color = 0x606565
-      self.door_handle_color = 0x8C9090
+      self.door_color = 0x40392E
+      self.door_handle_color = 0x544B3C
       self.pole_color = 0x68736F
       self.grass_color = 0x334536
     elif self.sun_elevation >= 5
       self.house_color = 0xD6DBDC
       self.house_outline = 0xEEF0EF
-      self.window_base_color = 0x665944
-      self.door_color = 0x858988
-      self.door_handle_color = 0xB4B8B8
+      self.window_base_color = 0x40392E
+      self.door_color = 0x40392E
+      self.door_handle_color = 0x544B3C
       self.pole_color = 0x78877E
       self.grass_color = 0x355D42
     elif self.sun_elevation >= -6
       self.house_color = 0xA0A2A2
       self.house_outline = 0xA9ABAB
       self.window_base_color = 0x40392E
-      self.door_color = 0x606565
-      self.door_handle_color = 0x8C9090
+      self.door_color = 0x40392E
+      self.door_handle_color = 0x544B3C
       self.pole_color = 0x68736F
       self.grass_color = 0x334536
     else
@@ -222,13 +222,11 @@ class EnergyDashboard
   end
 
   def draw_sun()
-    rect_fill(0, 0, 7, 1, self.solar_color)
-    rect_fill(0, 1, 6, 1, self.solar_color)
-    rect_fill(0, 2, 6, 1, self.solar_color)
-    rect_fill(0, 3, 6, 1, self.solar_color)
-    rect_fill(0, 4, 5, 1, self.solar_color)
-    rect_fill(0, 5, 4, 1, self.solar_color)
-    rect_fill(0, 6, 1, 1, self.solar_color)
+    rect_fill(0, 0, 5, 1, self.solar_color)
+    rect_fill(0, 1, 4, 1, self.solar_color)
+    rect_fill(0, 2, 4, 1, self.solar_color)
+    rect_fill(0, 3, 3, 1, self.solar_color)
+    rect_fill(0, 4, 1, 1, self.solar_color)
   end
 
   def draw_moon()
@@ -266,8 +264,8 @@ class EnergyDashboard
     line(26, 3, 28, 3, 0x3A4653)
     line(25, 4, 27, 4, 0x3A4653)
     line(24, 5, 26, 5, 0x3A4653)
-    rect_fill(25, 9, 2, 2, self.window_base_color)
-    rect_fill(29, 9, 2, 2, self.window_base_color)
+    rect_fill(25, 8, 2, 2, self.window_base_color)
+    rect_fill(29, 8, 2, 2, self.window_base_color)
     rect_fill(27, 11, 2, 4, self.door_color)
     pixel(28, 13, self.door_handle_color)
     pixel(19, 15, self.grass_color)
@@ -287,30 +285,29 @@ class EnergyDashboard
   end
 
   def draw_windows()
+    if self.sun_elevation == nil || self.sun_elevation >= -6 return end
     var phase = (now_ms() / 10000) % 4
     if phase == 0 || phase == 2
-      rect_fill(25, 9, 2, 2, 0xF6D58A)
+      rect_fill(25, 8, 2, 2, 0xF6D58A)
     end
     if phase == 1 || phase == 2
-      rect_fill(29, 9, 2, 2, 0xF6D58A)
+      rect_fill(29, 8, 2, 2, 0xF6D58A)
     end
     if phase == 3
       pixel(28, 13, 0x403528)
     end
   end
 
-  def draw_particle(x, y, direction, head, middle, tail)
-    if x >= 0 && x < 52 && y >= 0 && y < 16
-      pixel(x, y, head)
+  def draw_flow_pixel(x, y, color, line_start, line_end)
+    if x >= line_start && x <= line_end
+      pixel(x, y, color)
     end
-    var middle_x = x - direction
-    if middle_x >= 0 && middle_x < 52 && y >= 0 && y < 16
-      pixel(middle_x, y, middle)
-    end
-    var tail_x = x - (2 * direction)
-    if tail_x >= 0 && tail_x < 52 && y >= 0 && y < 16
-      pixel(tail_x, y, tail)
-    end
+  end
+
+  def draw_particle(x, y, direction, head, middle, tail, line_start, line_end)
+    self.draw_flow_pixel(x, y, head, line_start, line_end)
+    self.draw_flow_pixel(x - (3 * direction), y, middle, line_start, line_end)
+    self.draw_flow_pixel(x - (6 * direction), y, tail, line_start, line_end)
   end
 
   def draw_flows()
@@ -319,31 +316,31 @@ class EnergyDashboard
     var frame = now_ms() / 150
 
     if self.grid_watts != nil && self.grid_watts > self.grid_tolerance
-      for offset : [0, 8, 16]
-        var pos = (frame + offset) % 24
-        self.draw_particle(53 - pos, 14, -1, 0xFF6B6B, 0xA94450, 0x683640)
+      for offset : [0, 9]
+        var pos = (frame + offset) % 18
+        self.draw_particle(50 - pos, 14, -1, 0xFF6B6B, 0xA94450, 0x683640, 33, 50)
       end
     elif self.grid_watts != nil && self.grid_watts < -self.grid_tolerance
-      for offset : [0, 8, 16]
-        var pos = (frame + offset) % 24
-        self.draw_particle(30 + pos, 14, 1, 0x4ADE80, 0x2B8A52, 0x1C5738)
+      for offset : [0, 9]
+        var pos = (frame + offset) % 18
+        self.draw_particle(33 + pos, 14, 1, 0x4ADE80, 0x2B8A52, 0x1C5738, 33, 50)
       end
     end
 
     if !self.no_storage && self.battery_power != nil && self.battery_power > self.battery_tolerance
-      for offset : [0, 8, 16]
-        var pos = (frame + offset) % 23
-        self.draw_particle(25 - pos, 14, -1, 0x43E6B5, 0x2D9B7C, 0x1E6554)
+      for offset : [0, 8]
+        var pos = (frame + offset) % 17
+        self.draw_particle(22 - pos, 14, -1, 0x43E6B5, 0x2D9B7C, 0x1E6554, 6, 22)
       end
     elif !self.no_storage && self.battery_power != nil && self.battery_power < -self.battery_tolerance
-      for offset : [0, 8, 16]
-        var pos = (frame + offset) % 23
-        self.draw_particle(3 + pos, 14, 1, 0xF6C85F, 0xAE8D43, 0x68562F)
+      for offset : [0, 8]
+        var pos = (frame + offset) % 17
+        self.draw_particle(6 + pos, 14, 1, 0xF6C85F, 0xAE8D43, 0x68562F, 6, 22)
       end
     end
 
     if self.solar_watts != nil && self.solar_watts > 0
-      var panel = (now_ms() / 300) % 4
+      var panel = (now_ms() / 600) % 4
       if panel == 0 pixel(26, 3, self.solar_color)
       elif panel == 1 pixel(25, 4, self.solar_color)
       elif panel == 2 pixel(27, 4, self.solar_color)
@@ -393,7 +390,7 @@ class EnergyDashboard
     if self.sun_elevation == nil
       font("small")
       text(2, 5, "?", 0xF6C85F)
-    elif self.sun_elevation <= -6
+    elif self.sun_elevation < -6
       self.draw_moon()
     else
       self.draw_sun()
