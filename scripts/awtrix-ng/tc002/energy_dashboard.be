@@ -1,6 +1,6 @@
 # @name    EnergyDashboard
 # @desc    TC002 energy dashboard with locally animated power flows
-# @version 1.5
+# @version 1.6
 # @display 52x16
 # @config  topic text "MQTT data topic" default="ha_blueprints/tc002/energy_dashboard" help="Must match the Home Assistant blueprint"
 
@@ -13,7 +13,7 @@ class EnergyDashboard
   var no_storage, solar_low, solar_high, grid_tolerance, battery_tolerance
   var solar_text, grid_text, battery_text, home_text
   var solar_color, grid_color, battery_color, home_color, battery_flow_color
-  var solar_stage, battery_fill_count, home_error_logged
+  var battery_fill_count, home_error_logged
   var house_color, house_outline, window_base_color, door_color
   var door_handle_color, pole_color, grass_color
   var fill_cells
@@ -41,7 +41,6 @@ class EnergyDashboard
     self.battery_color = 0x718096
     self.home_color = 0xE9E3D0
     self.battery_flow_color = 0x718096
-    self.solar_stage = 0
     self.battery_fill_count = 0
     self.home_error_logged = false
     self.house_color = 0x5A5D5F
@@ -126,19 +125,14 @@ class EnergyDashboard
 
     if self.solar_watts == nil
       self.solar_color = 0x718096
-      self.solar_stage = -1
     elif self.solar_watts == 0
       self.solar_color = 0xB49B68
-      self.solar_stage = 0
     elif self.solar_watts >= max(self.solar_high, self.solar_low)
       self.solar_color = 0xF6D365
-      self.solar_stage = 2
     elif self.solar_watts >= min(self.solar_high, self.solar_low)
       self.solar_color = 0xFFB45F
-      self.solar_stage = 1
     else
       self.solar_color = 0xFF9253
-      self.solar_stage = 0
     end
 
     if self.grid_watts == nil
@@ -228,20 +222,13 @@ class EnergyDashboard
   end
 
   def draw_sun()
-    var color = self.solar_color
-    circle_fill(3, 3, 1, color)
-    if self.solar_stage >= 1
-      pixel(3, 0, color)
-      pixel(3, 6, color)
-      pixel(0, 3, color)
-      pixel(6, 3, color)
-    end
-    if self.solar_stage >= 2
-      pixel(1, 1, color)
-      pixel(5, 1, color)
-      pixel(1, 5, color)
-      pixel(5, 5, color)
-    end
+    rect_fill(0, 0, 7, 1, self.solar_color)
+    rect_fill(0, 1, 6, 1, self.solar_color)
+    rect_fill(0, 2, 6, 1, self.solar_color)
+    rect_fill(0, 3, 6, 1, self.solar_color)
+    rect_fill(0, 4, 5, 1, self.solar_color)
+    rect_fill(0, 5, 4, 1, self.solar_color)
+    rect_fill(0, 6, 1, 1, self.solar_color)
   end
 
   def draw_moon()
@@ -313,42 +300,50 @@ class EnergyDashboard
   end
 
   def draw_particle(x, y, direction, head, middle, tail)
-    pixel(x, y, head)
-    pixel(x - direction, y, middle)
-    pixel(x - (2 * direction), y, tail)
+    if x >= 0 && x < 52 && y >= 0 && y < 16
+      pixel(x, y, head)
+    end
+    var middle_x = x - direction
+    if middle_x >= 0 && middle_x < 52 && y >= 0 && y < 16
+      pixel(middle_x, y, middle)
+    end
+    var tail_x = x - (2 * direction)
+    if tail_x >= 0 && tail_x < 52 && y >= 0 && y < 16
+      pixel(tail_x, y, tail)
+    end
   end
 
   def draw_flows()
     line(6, 14, 22, 14, 0x143A37)
     line(33, 14, 50, 14, 0x24303A)
-    var frame = now_ms() / 50
+    var frame = now_ms() / 150
 
     if self.grid_watts != nil && self.grid_watts > self.grid_tolerance
-      for offset : [0, 5, 10]
-        var pos = (frame + offset) % 16
-        self.draw_particle(49 - pos, 14, -1, 0xFF6B6B, 0xA94450, 0x683640)
+      for offset : [0, 8, 16]
+        var pos = (frame + offset) % 24
+        self.draw_particle(53 - pos, 14, -1, 0xFF6B6B, 0xA94450, 0x683640)
       end
     elif self.grid_watts != nil && self.grid_watts < -self.grid_tolerance
-      for offset : [0, 5, 10]
-        var pos = (frame + offset) % 16
-        self.draw_particle(34 + pos, 14, 1, 0x4ADE80, 0x2B8A52, 0x1C5738)
+      for offset : [0, 8, 16]
+        var pos = (frame + offset) % 24
+        self.draw_particle(30 + pos, 14, 1, 0x4ADE80, 0x2B8A52, 0x1C5738)
       end
     end
 
     if !self.no_storage && self.battery_power != nil && self.battery_power > self.battery_tolerance
-      for offset : [0, 5, 10]
-        var pos = (frame + offset) % 15
-        self.draw_particle(22 - pos, 14, -1, 0x43E6B5, 0x2D9B7C, 0x1E6554)
+      for offset : [0, 8, 16]
+        var pos = (frame + offset) % 23
+        self.draw_particle(25 - pos, 14, -1, 0x43E6B5, 0x2D9B7C, 0x1E6554)
       end
     elif !self.no_storage && self.battery_power != nil && self.battery_power < -self.battery_tolerance
-      for offset : [0, 5, 10]
-        var pos = (frame + offset) % 15
-        self.draw_particle(7 + pos, 14, 1, 0xF6C85F, 0xAE8D43, 0x68562F)
+      for offset : [0, 8, 16]
+        var pos = (frame + offset) % 23
+        self.draw_particle(3 + pos, 14, 1, 0xF6C85F, 0xAE8D43, 0x68562F)
       end
     end
 
     if self.solar_watts != nil && self.solar_watts > 0
-      var panel = frame % 4
+      var panel = (now_ms() / 300) % 4
       if panel == 0 pixel(26, 3, self.solar_color)
       elif panel == 1 pixel(25, 4, self.solar_color)
       elif panel == 2 pixel(27, 4, self.solar_color)

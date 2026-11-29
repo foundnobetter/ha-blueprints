@@ -17,10 +17,10 @@ frames.
 
 ## Home Energy Dashboard
 
-Current version: **V1.5**
-Dashboard script: **V1.5**
+Current version: **V1.6**
+Dashboard script: **V1.6**
 
-[![Import Home Energy Dashboard V1.5](https://img.shields.io/badge/Import-Energy%20Dashboard%20V1.5-blue?style=flat-square)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Ffoundnobetter%2Fha-blueprints%2Fmain%2Fblueprints%2Fawtrix-ng%2Ftc002%2Fenergy_dashboard.yaml)
+[![Import Home Energy Dashboard V1.6](https://img.shields.io/badge/Import-Energy%20Dashboard%20V1.6-blue?style=flat-square)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Ffoundnobetter%2Fha-blueprints%2Fmain%2Fblueprints%2Fawtrix-ng%2Ftc002%2Fenergy_dashboard.yaml)
 
 ### Installation
 
@@ -91,15 +91,20 @@ in kW below 9.95 kW, and whole kW from 9.95 kW. Rounding is commercial
 The house is centered, solar is at upper left, the optional battery is at
 lower left, and grid is at the right. A sun or crescent moon reflects
 astronomical day/night from `sun.sun`; solar production changes the sun's
-intensity and rays. House, windows, door, pole and grass follow a coordinated
-day, twilight and night palette.
+color. It is a filled quarter-circle in the upper-left corner, with no rays.
+House, windows, door, pole and grass follow a coordinated day, twilight and
+night palette.
 
 Energy-flow particles are animated locally by the TC002 script. The display
 draws at its own frame rate (about 40 frames per second while the script is
 shown); Home Assistant publishes only when an input sensor or `sun.sun`
-changes, plus a one-minute heartbeat. This keeps smooth animation independent
-of sensor update frequency. Grid power is shown as a magnitude: coral flow
-toward the house means import, while green flow away from it means export.
+changes, plus a one-minute heartbeat. Particles move one pixel every 150 ms
+across the full line, with their trails running out at each end. The solar
+panel highlight advances every 300 ms, half as fast as the flow particles.
+This keeps smooth animation independent of sensor update frequency. Grid
+power is shown as a magnitude:
+coral flow toward the house means import, while green flow away from it means
+export.
 
 ## Deutsch
 
@@ -190,18 +195,20 @@ kaufmännisch gerundet.
 
 Das Haus steht mittig, Solar oben links, die optionale Batterie unten links
 und das Netz rechts. `sun.sun` bestimmt anhand des astronomischen Tageslaufs,
-ob Sonne oder Mondsichel erscheint. Die Solarleistung steuert Intensität und
-Strahlen der Sonne. Haus, Fenster, Tür, Mast und Gras verwenden abgestimmte
-Tag-, Dämmerungs- und Nachtfarben.
+ob Sonne oder Mondsichel erscheint. Die Sonne ist ein gefüllter Viertelkreis
+ohne Strahlen in der linken oberen Ecke. Haus, Fenster,
+Tür, Mast und Gras verwenden abgestimmte Tag-, Dämmerungs- und Nachtfarben.
 
 Die Energieflüsse werden lokal vom Skript auf dem TC002 animiert. Das Display
 zeichnet mit seiner eigenen Bildrate (etwa 40 Bilder pro Sekunde, solange das
-Skript angezeigt wird). Home Assistant veröffentlicht nur bei Änderung eines
-Eingangssensors oder von `sun.sun` sowie zusätzlich einen Heartbeat pro
-Minute. So bleibt die Animation unabhängig von der Aktualisierungsrate der
-Sensoren flüssig. Die Netzleistung wird als Betrag angezeigt: Korallfarbene
-Bewegung zum Haus bedeutet Netzbezug, grüne Bewegung vom Haus weg bedeutet
-Einspeisung.
+Skript angezeigt wird). Die Partikel bewegen sich alle 150 ms über die ganze
+Linie; ihre Schweife laufen an beiden Enden aus. Die Markierung auf den
+Solarmodulen wechselt alle 300 ms und damit halb so schnell wie die
+Flusspartikel. Home Assistant veröffentlicht nur bei Änderung eines
+Eingangssensors oder von `sun.sun` sowie zusätzlich einen Heartbeat pro Minute.
+So bleibt die Animation unabhängig von der Aktualisierungsrate der Sensoren
+flüssig. Die Netzleistung wird als Betrag angezeigt: Korallfarbene Bewegung
+zum Haus bedeutet Netzbezug, grüne Bewegung vom Haus weg bedeutet Einspeisung.
 
 Weitere technische Informationen zum TC002-Raster stehen in der offiziellen
 [AWTRIX-NG-Layout-Dokumentation](https://blueforcer.github.io/awtrix-ng/tc002/guides/layouts/).

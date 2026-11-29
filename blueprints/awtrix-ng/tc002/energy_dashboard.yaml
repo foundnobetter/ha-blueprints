@@ -1,81 +1,25 @@
 blueprint:
-  name: Home Energy Dashboard (AWTRIX NG TC002) / Energie-Dashboard V1.5
+  name: Home Energy Dashboard (AWTRIX NG TC002) / Energie-Dashboard V1.6
   description: |
-    Version / Version: V1.5
+    Version / Version: V1.6
 
-    EN: This blueprint sends retained sensor data to a local AWTRIX NG TC002
-    script. Install `scripts/awtrix-ng/tc002/energy_dashboard.be` on the
-    display and set its MQTT data topic to the same topic selected below.
-    Home Assistant publishes on sensor changes and once a minute as a
-    heartbeat; the display script draws locally at the firmware frame rate,
-    so animation does not depend on MQTT update frequency.
+    EN: Local energy dashboard for AWTRIX NG on the TC002. Install
+    `scripts/awtrix-ng/tc002/energy_dashboard.be` on the display and set its
+    MQTT topic to the same topic selected below. Requires the Home Assistant
+    MQTT integration, the Sun integration and a configured location. Home
+    Assistant sends sensor updates on changes and a one-minute heartbeat;
+    animation runs locally on the display. Without the script, no dashboard
+    or warning can appear. Installation, sensor details, layout and
+    troubleshooting: [TC002 guide](https://github.com/foundnobetter/ha-blueprints/blob/main/docs/awtrix-ng-tc002.md).
 
-    The dashboard uses the TC002's 52 x 16 pixels: a house in the center, solar
-    at upper left, battery at lower left, and grid at right. Solar output
-    changes the sun's color and rays; `sun.sun` elevation decides whether the
-    display shows a sun or a crescent moon. The Sun integration must be enabled
-    and a Home Assistant location configured. House, windows, door, pole and
-    grass use a consistent day, twilight and night palette. Grid and battery
-    flows move as locally rendered pixel trails. Values use W below 1 kW, one
-    decimal in kW below 10 kW, and whole kW from 10 kW, rounded half away from
-    zero. The house value shows `ERR` if sensor readings calculate a negative
-    consumption. Missing readings are marked `PV?`, `NETZ?`, `AKKU?` or `BAT?`;
-    `?` in place of the sun/moon means `sun.sun` is unavailable. With no fresh
-    data the script shows `HA DATEN` / `FEHLEN`. If the script is not installed,
-    no dashboard script is present to show a warning, and the blueprint cannot
-    detect that by itself.
-
-    House consumption is PV + grid - battery power with storage, or PV + grid
-    without storage. PV and grid readings are required; battery power is also
-    required for a valid house value when storage is enabled. Battery charge
-    percentage controls only the battery graphic and value.
-
-    EN sensor conventions:
-    - Solar power: production in watts; negative values are treated as positive.
-    - Grid power: watts; positive = import, negative = export.
-    - Battery level: state of charge in percent, clamped to 0-100%.
-    - Battery power: positive = charging, negative = discharging.
-
-    DE: Dieser Blueprint sendet gespeicherte Sensordaten an ein lokales
-    AWTRIX-NG-Skript auf dem TC002. Installiere
-    `scripts/awtrix-ng/tc002/energy_dashboard.be` auf dem Display und trage dort
-    dasselbe MQTT-Datentopic ein wie unten im Blueprint. Home Assistant
-    veröffentlicht bei Sensoränderungen und einmal pro Minute als Heartbeat;
-    das Display-Skript zeichnet lokal mit der Bildrate der Firmware. Die
-    Animation ist dadurch nicht von der MQTT-Aktualisierungsrate abhängig.
-
-    Das Dashboard nutzt die 52 x 16 Pixel des TC002: Haus mittig, Solar oben
-    links, Batterie unten links und Netz rechts. Die Solarleistung verändert
-    Farbe und Strahlen der Sonne; die Sonnenhöhe von `sun.sun` bestimmt Sonne
-    oder Mondsichel. Die Sun-Integration muss aktiviert und ein Home-Assistant-
-    Standort eingerichtet sein. Haus, Fenster, Tür, Mast und Gras verwenden
-    eine konsistente Tag-, Dämmerungs- und Nachtpalette. Netz- und
-    Batteriestrom bewegen sich als lokal gezeichnete Pixelspuren. Leistungswerte
-    erscheinen unter 1 kW in W, unter 10 kW mit einer Nachkommastelle in kW
-    und ab 10 kW als ganze kW; gerundet wird kaufmännisch. Ergibt die
-    Sensorberechnung einen negativen Hausverbrauch, zeigt das Feld `ERR`.
-
-    Der Hausverbrauch wird mit Speicher als PV + Netz - Batterieleistung und
-    ohne Speicher als PV + Netz berechnet. Solar- und Netzsensor sind
-    erforderlich; mit Speicher wird auch die Batterieleistung für einen
-    gültigen Hausverbrauch benötigt. Der Batteriestand steuert nur Grafik und
-    Prozentwert.
-
-    DE Sensorkonventionen:
-    - Solarleistung: Erzeugung in Watt; negative Werte werden als positiv behandelt.
-    - Netzleistung: Watt; positiv = Netzbezug, negativ = Einspeisung.
-    - Batteriestand: Ladezustand in Prozent, begrenzt auf 0-100 %.
-    - Batterieleistung: positiv = Laden, negativ = Entladen.
-
-    Es sind keine zusätzlichen Icons erforderlich. Die Daten werden als
-    retained MQTT-Nachricht übermittelt, damit das Display nach einem Neustart
-    den letzten Stand erhält. Fehlende Werte werden als `PV?`, `NETZ?`, `AKKU?`
-    oder `BAT?` markiert; `?` statt Sonne/Mond bedeutet, dass `sun.sun` nicht
-    verfügbar ist. Ohne neue Daten zeigt das Skript `HA DATEN` / `FEHLEN`.
-    Wenn das Skript nicht installiert ist, gibt es kein Dashboard-Skript, das
-    einen Hinweis anzeigen kann; der Blueprint kann das fehlende Skript nicht
-    selbst erkennen. Der TC002 benötigt dieselbe aktive MQTT-Verbindung wie
-    Home Assistant.
+    DE: Lokales Energiedashboard für AWTRIX NG auf dem TC002. Installiere
+    `scripts/awtrix-ng/tc002/energy_dashboard.be` auf dem Display und trage
+    dort dasselbe MQTT-Topic wie unten ein. Benötigt die MQTT-Integration,
+    die Sun-Integration und einen eingerichteten Standort. Home Assistant
+    sendet Messwerte bei Änderungen und minütlich als Heartbeat; die Animation
+    läuft lokal auf dem Display. Ohne Skript sind weder Dashboard noch ein
+    Hinweis sichtbar. Installation, Sensoren, Layout und Fehlersuche:
+    [TC002-Anleitung](https://github.com/foundnobetter/ha-blueprints/blob/main/docs/awtrix-ng-tc002.md).
 
     By / Von https://github.com/foundnobetter/ha-blueprints
   domain: automation
