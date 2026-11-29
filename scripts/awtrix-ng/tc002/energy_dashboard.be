@@ -231,13 +231,11 @@ class EnergyDashboard
 
   def draw_moon()
     var color = 0xB9C9DE
-    pixel(3, 0, color)
-    pixel(2, 1, color)
-    pixel(1, 2, color)
-    pixel(1, 3, color)
-    pixel(1, 4, color)
-    pixel(2, 5, color)
-    pixel(3, 6, color)
+    rect_fill(2, 0, 3, 1, color)
+    rect_fill(1, 1, 2, 1, color)
+    rect_fill(0, 2, 2, 3, color)
+    rect_fill(1, 5, 2, 1, color)
+    rect_fill(2, 6, 3, 1, color)
   end
 
   def draw_battery()
