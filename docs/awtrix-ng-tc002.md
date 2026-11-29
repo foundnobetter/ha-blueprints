@@ -17,19 +17,19 @@ frames.
 
 ## Home Energy Dashboard
 
-Current version: **V1.4**
-Dashboard script: **V1.4**
+Current version: **V1.5**
+Dashboard script: **V1.5**
 
-[![Import Home Energy Dashboard V1.4](https://img.shields.io/badge/Import-Energy%20Dashboard%20V1.4-blue?style=flat-square)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Ffoundnobetter%2Fha-blueprints%2Fmain%2Fblueprints%2Fawtrix-ng%2Ftc002%2Fenergy_dashboard.yaml)
+[![Import Home Energy Dashboard V1.5](https://img.shields.io/badge/Import-Energy%20Dashboard%20V1.5-blue?style=flat-square)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Ffoundnobetter%2Fha-blueprints%2Fmain%2Fblueprints%2Fawtrix-ng%2Ftc002%2Fenergy_dashboard.yaml)
 
 ### Installation
 
 1. In the AWTRIX NG web interface, open **Scripts**, press **+**, and name
-   the app `Energy Dashboard`.
+   the app `EnergyDashboard`.
 2. Replace the editor contents with
    [`scripts/awtrix-ng/tc002/energy_dashboard.be`](../scripts/awtrix-ng/tc002/energy_dashboard.be)
    and press **Save**.
-3. Open **Apps**, click the gear next to `Energy Dashboard`, set **MQTT data
+3. Open **Apps**, click the gear next to `EnergyDashboard`, set **MQTT data
    topic** to `ha_blueprints/tc002/energy_dashboard`, and save.
 4. Return to **Scripts** and press **Show on the clock** to add the app to the
    rotation. See the official [AWTRIX NG scripting
@@ -120,11 +120,11 @@ Assistant sendet Sensordaten, keine Animationsbilder.
 ### Installation
 
 1. Öffne in der AWTRIX-NG-Weboberfläche **Scripts**, drücke **+** und nenne
-   die App `Energy Dashboard`.
+   die App `EnergyDashboard`.
 2. Ersetze den Editorinhalt durch
    [`scripts/awtrix-ng/tc002/energy_dashboard.be`](../scripts/awtrix-ng/tc002/energy_dashboard.be)
    und drücke **Save**.
-3. Öffne **Apps**, klicke beim Eintrag `Energy Dashboard` auf das Zahnrad,
+3. Öffne **Apps**, klicke beim Eintrag `EnergyDashboard` auf das Zahnrad,
    trage unter **MQTT data topic** `ha_blueprints/tc002/energy_dashboard` ein
    und speichere.
 4. Gehe zurück zu **Scripts** und drücke **Show on the clock**, damit die App

@@ -1,7 +1,7 @@
 blueprint:
-  name: Home Energy Dashboard (AWTRIX NG TC002) / Energie-Dashboard V1.4
+  name: Home Energy Dashboard (AWTRIX NG TC002) / Energie-Dashboard V1.5
   description: |
-    Version / Version: V1.4
+    Version / Version: V1.5
 
     EN: This blueprint sends retained sensor data to a local AWTRIX NG TC002
     script. Install `scripts/awtrix-ng/tc002/energy_dashboard.be` on the

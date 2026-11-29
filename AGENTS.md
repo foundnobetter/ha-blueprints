@@ -62,6 +62,8 @@ Wenn ein Blueprint bearbeitet wird, muss die passende Variante ausgewählt und d
 - Diagnosehinweise für fehlende oder veraltete Sensordaten und `sun.sun`
   gehören ins lokale TC002-Skript. Dokumentiere ausdrücklich, dass bei einem
   nicht installierten Skript keine Displaymeldung möglich ist.
+- AWTRIX-NG-Skriptnamen müssen ohne Leerzeichen gewählt werden. Berry-
+  Schleifen verwenden `for eintrag : sammlung`, nicht `for eintrag in ...`.
 
 ### 4) Dateien sind Konfigurationsartefakte
 

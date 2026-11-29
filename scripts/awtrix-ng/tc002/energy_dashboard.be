@@ -1,6 +1,6 @@
-# @name    Energy Dashboard
+# @name    EnergyDashboard
 # @desc    TC002 energy dashboard with locally animated power flows
-# @version 1.4
+# @version 1.5
 # @display 52x16
 # @config  topic text "MQTT data topic" default="ha_blueprints/tc002/energy_dashboard" help="Must match the Home Assistant blueprint"
 
@@ -61,7 +61,7 @@ class EnergyDashboard
 
   def setup()
     if self.topic == nil || self.topic == ""
-      log("Energy Dashboard: MQTT data topic is empty")
+      log("EnergyDashboard: MQTT data topic is empty")
       return
     end
     mqtt.subscribe(self.topic, / topic, payload -> self.on_data(payload))
@@ -84,7 +84,7 @@ class EnergyDashboard
   def on_data(payload)
     var data = json.load(payload)
     if !isinstance(data, map)
-      log("Energy Dashboard: expected a JSON object on the MQTT data topic")
+      log("EnergyDashboard: expected a JSON object on the MQTT data topic")
       return
     end
 
@@ -171,7 +171,7 @@ class EnergyDashboard
         self.home_text = "ERR"
         self.home_color = 0xFF6B6B
         if !self.home_error_logged
-          log("Energy Dashboard: calculated house consumption is negative; check sensor signs and timing")
+          log("EnergyDashboard: calculated house consumption is negative; check sensor signs and timing")
           self.home_error_logged = true
         end
       else
@@ -261,7 +261,7 @@ class EnergyDashboard
     rect_fill(2, 9, 2, 1, self.battery_color)
     rect_fill(1, 11, 4, 4, 0x182536)
     var i = 0
-    for cell in self.fill_cells
+    for cell : self.fill_cells
       if i < self.battery_fill_count
         pixel(cell[0], cell[1], self.battery_color)
       end
@@ -324,24 +324,24 @@ class EnergyDashboard
     var frame = now_ms() / 50
 
     if self.grid_watts != nil && self.grid_watts > self.grid_tolerance
-      for offset in [0, 5, 10]
+      for offset : [0, 5, 10]
         var pos = (frame + offset) % 16
         self.draw_particle(49 - pos, 14, -1, 0xFF6B6B, 0xA94450, 0x683640)
       end
     elif self.grid_watts != nil && self.grid_watts < -self.grid_tolerance
-      for offset in [0, 5, 10]
+      for offset : [0, 5, 10]
         var pos = (frame + offset) % 16
         self.draw_particle(34 + pos, 14, 1, 0x4ADE80, 0x2B8A52, 0x1C5738)
       end
     end
 
     if !self.no_storage && self.battery_power != nil && self.battery_power > self.battery_tolerance
-      for offset in [0, 5, 10]
+      for offset : [0, 5, 10]
         var pos = (frame + offset) % 15
         self.draw_particle(22 - pos, 14, -1, 0x43E6B5, 0x2D9B7C, 0x1E6554)
       end
     elif !self.no_storage && self.battery_power != nil && self.battery_power < -self.battery_tolerance
-      for offset in [0, 5, 10]
+      for offset : [0, 5, 10]
         var pos = (frame + offset) % 15
         self.draw_particle(7 + pos, 14, 1, 0xF6C85F, 0xAE8D43, 0x68562F)
       end
