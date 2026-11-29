@@ -89,8 +89,10 @@ in kW below 9.95 kW, and whole kW from 9.95 kW. Rounding is commercial
 ### Demo scenarios
 
 Demo mode is off by default. With it off, live sensors are used. With it on,
-the selected preset is sent to MQTT on the next heartbeat; live sensor changes
-are ignored. The demo cases use fixed thresholds so their colors and flows are
+save the automation after choosing a preset: Home Assistant publishes the
+selected values when automations reload, without a manual run. Live sensor
+changes are ignored. If no reload happens, the next one-minute heartbeat sends
+the preset. Demo cases use fixed thresholds so their colors and flows are
 predictable.
 
 | Scenario | PV (W) | Grid (W) | Battery power (W) | Charge | Sun elevation | House (W) |
@@ -117,10 +119,10 @@ coordinated day, twilight and night palette.
 
 Energy-flow particles are animated locally by the TC002 script. The display
 draws at its own frame rate (about 40 frames per second while the script is
-shown); Home Assistant publishes only when an input sensor or `sun.sun`
-changes, plus a one-minute heartbeat. Flow dots move one pixel every 150 ms,
-remain within the line, and have gaps between them. The solar panel highlight
-advances every 600 ms, half as fast as before.
+shown); Home Assistant publishes when an input sensor or `sun.sun` changes,
+after automations reload, and on a one-minute heartbeat. Flow dots move one
+pixel every 150 ms, remain within the line, and have gaps between them. The
+solar panel highlight advances every 600 ms, half as fast as before.
 This keeps smooth animation independent of sensor update frequency. Grid
 power is shown as a magnitude:
 coral flow toward the house means import, while green flow away from it means
@@ -214,9 +216,12 @@ kaufmännisch gerundet.
 ### Demo-Szenarien
 
 Der Demo-Modus ist standardmäßig aus. Dann werden Live-Sensoren verwendet.
-Ist er eingeschaltet, wird das gewählte Szenario beim nächsten Heartbeat per
-MQTT gesendet; Änderungen der Live-Sensoren werden ignoriert. Feste
-Schwellenwerte sorgen für vorhersehbare Farben und Energieflüsse.
+Ist er eingeschaltet, speichere die Automation nach der Szenarioauswahl:
+Home Assistant sendet die gewählten Werte beim Neuladen der Automationen,
+ohne dass du sie manuell auslösen musst. Änderungen der Live-Sensoren werden
+ignoriert. Falls kein Neuladen erfolgt, sendet der nächste Minuten-Heartbeat
+das Szenario. Feste Schwellenwerte sorgen für vorhersehbare Farben und
+Energieflüsse.
 
 | Szenario | PV (W) | Netz (W) | Batterieleistung (W) | Ladung | Sonnenhöhe | Haus (W) |
 |---|---:|---:|---:|---:|---:|---:|
@@ -243,10 +248,11 @@ zeichnet mit seiner eigenen Bildrate (etwa 40 Bilder pro Sekunde, solange das
 Skript angezeigt wird). Die Flusspunkte bewegen sich alle 150 ms, bleiben
 innerhalb der Linie und haben Zwischenräume. Die Markierung auf den
 Solarmodulen wechselt alle 600 ms und damit halb so schnell wie zuvor.
-Home Assistant veröffentlicht nur bei Änderung eines
-Eingangssensors oder von `sun.sun` sowie zusätzlich einen Heartbeat pro Minute.
-So bleibt die Animation unabhängig von der Aktualisierungsrate der Sensoren
-flüssig. Die Netzleistung wird als Betrag angezeigt: Korallfarbene Bewegung
+Home Assistant veröffentlicht bei Änderung eines Eingangssensors oder von
+`sun.sun`, nach dem Neuladen der Automationen und zusätzlich per Heartbeat
+einmal pro Minute. So bleibt die Animation unabhängig von der
+Aktualisierungsrate der Sensoren flüssig. Die Netzleistung wird als Betrag
+angezeigt: Korallfarbene Bewegung
 zum Haus bedeutet Netzbezug, grüne Bewegung vom Haus weg bedeutet Einspeisung.
 
 Weitere technische Informationen zum TC002-Raster stehen in der offiziellen

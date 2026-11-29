@@ -7,7 +7,8 @@ blueprint:
     `scripts/awtrix-ng/tc002/energy_dashboard.be` on the display and set its
     MQTT topic to the same topic selected below. Requires the Home Assistant
     MQTT integration, the Sun integration and a configured location. Home
-    Assistant sends sensor updates on changes and a one-minute heartbeat;
+    Assistant sends sensor updates on changes, after automations reload, and
+    on a one-minute heartbeat;
     animation runs locally on the display. Demo mode sends preset scenarios;
     when off, live sensor values are used. Without the script, no dashboard
     or warning can appear. Details: [TC002 guide](https://github.com/foundnobetter/ha-blueprints/blob/main/docs/awtrix-ng-tc002.md).
@@ -16,8 +17,9 @@ blueprint:
     `scripts/awtrix-ng/tc002/energy_dashboard.be` auf dem Display und trage
     dort dasselbe MQTT-Topic wie unten ein. Benötigt die MQTT-Integration,
     die Sun-Integration und einen eingerichteten Standort. Home Assistant
-    sendet Messwerte bei Änderungen und minütlich als Heartbeat; die Animation
-    läuft lokal auf dem Display. Im Demo-Modus werden Beispielszenarien
+    sendet Messwerte bei Änderungen, nach dem Neuladen der Automationen und
+    minütlich als Heartbeat; die Animation läuft lokal auf dem Display. Im
+    Demo-Modus werden Beispielszenarien
     gesendet, sonst Live-Sensorwerte. Ohne Skript sind weder Dashboard noch
     ein Hinweis sichtbar. Details:
     [TC002-Anleitung](https://github.com/foundnobetter/ha-blueprints/blob/main/docs/awtrix-ng-tc002.md).
@@ -249,6 +251,9 @@ triggers:
   - trigger: event
     event_type: state_changed
     id: data_change
+  - trigger: event
+    event_type: automation_reloaded
+    id: automation_reload
   - trigger: time_pattern
     minutes: "/1"
     id: heartbeat
