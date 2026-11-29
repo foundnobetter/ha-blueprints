@@ -1,6 +1,6 @@
 # @name    Energy Dashboard
 # @desc    TC002 energy dashboard with locally animated power flows
-# @version 1.3
+# @version 1.4
 # @display 52x16
 # @config  topic text "MQTT data topic" default="ha_blueprints/tc002/energy_dashboard" help="Must match the Home Assistant blueprint"
 
@@ -180,21 +180,26 @@ class EnergyDashboard
         self.home_error_logged = false
       end
     else
-      self.home_text = "--"
-      self.home_color = 0x718096
+      if !self.no_storage && self.battery_power == nil
+        self.home_text = "BAT?"
+        self.home_color = 0xF6C85F
+      else
+        self.home_text = "--"
+        self.home_color = 0x718096
+      end
       self.home_error_logged = false
     end
   end
 
   def update_scene_colors()
     if self.sun_elevation == nil
-      self.house_color = 0x5A5D5F
-      self.house_outline = 0x65686A
-      self.window_base_color = 0x17181A
-      self.door_color = 0xA68A63
-      self.door_handle_color = 0xF0D8A5
-      self.pole_color = 0x465159
-      self.grass_color = 0x222D25
+      self.house_color = 0xA0A2A2
+      self.house_outline = 0xA9ABAB
+      self.window_base_color = 0x40392E
+      self.door_color = 0x606565
+      self.door_handle_color = 0x8C9090
+      self.pole_color = 0x68736F
+      self.grass_color = 0x334536
     elif self.sun_elevation >= 5
       self.house_color = 0xD6DBDC
       self.house_outline = 0xEEF0EF
@@ -313,10 +318,9 @@ class EnergyDashboard
     pixel(x - (2 * direction), y, tail)
   end
 
-  def draw_flows(fresh)
+  def draw_flows()
     line(6, 14, 22, 14, 0x143A37)
     line(33, 14, 50, 14, 0x24303A)
-    if !fresh return end
     var frame = now_ms() / 50
 
     if self.grid_watts != nil && self.grid_watts > self.grid_tolerance
@@ -353,30 +357,47 @@ class EnergyDashboard
     end
   end
 
-  def draw_values(fresh)
-    var pv_color = fresh ? self.solar_color : 0x637081
-    var grid_color = fresh ? self.grid_color : 0x637081
-    var battery_color = fresh ? self.battery_color : 0x637081
-    var home_color = fresh ? self.home_color : 0x637081
+  def draw_values()
     font("small")
-    text(7, 5, self.solar_text, pv_color)
+    var pv_text = self.solar_watts == nil ? "PV?" : self.solar_text
+    var pv_color = self.solar_watts == nil ? 0xF6C85F : self.solar_color
+    var grid_text = self.grid_watts == nil ? "NETZ?" : self.grid_text
+    var grid_color = self.grid_watts == nil ? 0xF6C85F : self.grid_color
+    var battery_text = self.battery_soc == nil ? "AKKU?" : self.battery_text
+    var battery_text_color = self.battery_soc == nil ? 0xF6C85F : self.battery_color
+    var home_color = self.home_text == "BAT?" ? 0xF6C85F : self.home_color
+    text(7, 5, pv_text, pv_color)
     var home_x = 50 - text_ink_width(self.home_text)
     if home_x < 33 home_x = 33 end
     text(home_x, 5, self.home_text, home_color)
     if !self.no_storage
-      text(7, 13, self.battery_text, battery_color)
+      text(7, 13, battery_text, battery_text_color)
     end
-    var grid_x = 50 - text_ink_width(self.grid_text)
+    var grid_x = 50 - text_ink_width(grid_text)
     if grid_x < 33 grid_x = 33 end
-    text(grid_x, 13, self.grid_text, grid_color)
+    text(grid_x, 13, grid_text, grid_color)
+  end
+
+  def draw_missing_data()
+    clear()
+    font("small")
+    var title = "HA DATEN"
+    var message = "FEHLEN"
+    var color = 0xF6C85F
+    text((width() - text_ink_width(title)) / 2, 5, title, color)
+    text((width() - text_ink_width(message)) / 2, 13, message, color)
   end
 
   def draw()
-    clear()
     var fresh = self.has_data && now_ms() - self.last_data_ms < 180000
+    if !fresh
+      self.draw_missing_data()
+      return
+    end
+    clear()
     if self.sun_elevation == nil
-      circle(3, 3, 2, 0x718096)
-      pixel(3, 3, 0x718096)
+      font("small")
+      text(2, 5, "?", 0xF6C85F)
     elif self.sun_elevation <= -6
       self.draw_moon()
     else
@@ -384,9 +405,9 @@ class EnergyDashboard
     end
     self.draw_house()
     self.draw_battery()
-    self.draw_flows(fresh)
+    self.draw_flows()
     self.draw_windows()
-    self.draw_values(fresh)
+    self.draw_values()
   end
 end
 

@@ -59,6 +59,9 @@ Wenn ein Blueprint bearbeitet wird, muss die passende Variante ausgewählt und d
 - Der TC002-Blueprint veröffentlicht bei Änderungen relevanter Sensoren und
   mit einem Heartbeat pro Minute; keine Anzeige- oder Animationsframes über
   Home Assistant senden.
+- Diagnosehinweise für fehlende oder veraltete Sensordaten und `sun.sun`
+  gehören ins lokale TC002-Skript. Dokumentiere ausdrücklich, dass bei einem
+  nicht installierten Skript keine Displaymeldung möglich ist.
 
 ### 4) Dateien sind Konfigurationsartefakte
 

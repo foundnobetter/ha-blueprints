@@ -17,9 +17,10 @@ frames.
 
 ## Home Energy Dashboard
 
-Current version: **V1.3**
+Current version: **V1.4**
+Dashboard script: **V1.4**
 
-[![Import Home Energy Dashboard V1.3](https://img.shields.io/badge/Import-Energy%20Dashboard%20V1.3-blue?style=flat-square)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Ffoundnobetter%2Fha-blueprints%2Fmain%2Fblueprints%2Fawtrix-ng%2Ftc002%2Fenergy_dashboard.yaml)
+[![Import Home Energy Dashboard V1.4](https://img.shields.io/badge/Import-Energy%20Dashboard%20V1.4-blue?style=flat-square)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Ffoundnobetter%2Fha-blueprints%2Fmain%2Fblueprints%2Fawtrix-ng%2Ftc002%2Fenergy_dashboard.yaml)
 
 ### Installation
 
@@ -28,10 +29,9 @@ Current version: **V1.3**
 2. Replace the editor contents with
    [`scripts/awtrix-ng/tc002/energy_dashboard.be`](../scripts/awtrix-ng/tc002/energy_dashboard.be)
    and press **Save**.
-3. Set **MQTT data topic** in the script settings to the topic you will use in
-   Home Assistant. The default is
-   `ha_blueprints/tc002/energy_dashboard`.
-4. Press **Show on the clock** once to add the saved script to the app
+3. Open **Apps**, click the gear next to `Energy Dashboard`, set **MQTT data
+   topic** to `ha_blueprints/tc002/energy_dashboard`, and save.
+4. Return to **Scripts** and press **Show on the clock** to add the app to the
    rotation. See the official [AWTRIX NG scripting
    guide](https://blueforcer.github.io/awtrix-ng/tc002/guides/scripting/).
 5. Import this blueprint and create an automation. Select the same data topic,
@@ -39,9 +39,32 @@ Current version: **V1.3**
    battery power sensors. Without storage, enable **I have no PV storage**.
 6. Save and enable the automation.
 
-The MQTT topic in the script and automation must match exactly. The retained
-message lets the display recover the latest sensor values after a script or
-device restart.
+The MQTT topic in the script settings and automation must match exactly. The
+MQTT broker keeps the last snapshot (a retained message), so the display can
+recover sensor values after a restart.
+
+If the script is already installed, replace its editor contents with the
+current file above and press **Save** to get the latest display hints. Saving
+keeps the existing topic setting.
+
+### Messages and troubleshooting
+
+- **`HA DATEN` / `FEHLEN`:** the script has not received sensor data yet, or
+  has received no update for three minutes. Check that the Home Assistant
+  automation is enabled, MQTT is connected, and both topics match.
+- **No dashboard app at all:** the script is not installed, has not been saved,
+  or has not been added to the app rotation with **Show on the clock**. The
+  blueprint only sends data; without the script there is nothing on the TC002
+  that can display a warning or detect the missing script. MQTT can still store
+  the data even when no script is listening. If AWTRIX shows a red `ERR:`
+  screen, open **Scripts** to see the script error.
+- **`PV?`, `NETZ?`, `AKKU?` or `BAT?`:** the corresponding sensor value is
+  missing or unavailable. `AKKU?` means battery charge; `BAT?` means battery
+  power, which is needed to calculate house consumption when storage is enabled.
+- **`?` instead of the sun/moon:** `sun.sun` is missing or has no elevation.
+  Enable the Sun integration and set the Home Assistant location.
+- **`ERR`:** the calculated house consumption is negative. Check the sensor
+  signs and readings.
 
 ### Sensors and calculation
 
@@ -54,8 +77,10 @@ device restart.
 House consumption is **PV + grid − battery power** with storage, and **PV +
 grid** without storage. Solar and grid readings are required; battery power is
 also required for a valid house value when storage is enabled. Missing or
-invalid readings display `--`. A negative calculated house value displays
-`ERR`, indicating inconsistent sensor signs or readings.
+invalid readings have a short marker on the display: `PV?` for solar,
+`NETZ?` for grid, `AKKU?` for battery level and `BAT?` for battery power. A
+negative calculated house value displays `ERR`, indicating inconsistent
+sensor signs or readings.
 
 Power values use one consistent format: whole watts below 999.5 W, one decimal
 in kW below 9.95 kW, and whole kW from 9.95 kW. Rounding is commercial
@@ -99,11 +124,11 @@ Assistant sendet Sensordaten, keine Animationsbilder.
 2. Ersetze den Editorinhalt durch
    [`scripts/awtrix-ng/tc002/energy_dashboard.be`](../scripts/awtrix-ng/tc002/energy_dashboard.be)
    und drücke **Save**.
-3. Stelle in den Skripteinstellungen unter **MQTT data topic** dasselbe Topic
-   ein, das du in Home Assistant verwendest. Standard:
-   `ha_blueprints/tc002/energy_dashboard`.
-4. Drücke einmal **Show on the clock**, damit das gespeicherte Skript in der
-   App-Rotation erscheint. Siehe die offizielle [AWTRIX-NG-
+3. Öffne **Apps**, klicke beim Eintrag `Energy Dashboard` auf das Zahnrad,
+   trage unter **MQTT data topic** `ha_blueprints/tc002/energy_dashboard` ein
+   und speichere.
+4. Gehe zurück zu **Scripts** und drücke **Show on the clock**, damit die App
+   in der Rotation erscheint. Siehe die offizielle [AWTRIX-NG-
    Skriptanleitung](https://blueforcer.github.io/awtrix-ng/tc002/guides/scripting/).
 5. Importiere diesen Blueprint und erstelle eine Automation. Wähle dasselbe
    Datentopic sowie Solar- und Netzsensor aus. Mit Speicher wählst du außerdem
@@ -111,9 +136,35 @@ Assistant sendet Sensordaten, keine Animationsbilder.
    **Ich habe keinen Speicher**.
 6. Speichere und aktiviere die Automation.
 
-Das MQTT-Topic im Skript und in der Automation muss exakt übereinstimmen. Die
-retained Nachricht stellt den letzten Sensorstand nach einem Skript- oder
-Geräteneustart wieder her.
+Das MQTT-Topic in den Skripteinstellungen und in der Automation muss exakt
+übereinstimmen. Der MQTT-Broker speichert den letzten Stand (retained
+Nachricht), damit das Display nach einem Neustart wieder Sensordaten erhält.
+
+Ist das Skript bereits installiert, ersetze seinen Editorinhalt durch die
+aktuelle Datei und drücke **Save**, um die neuen Displayhinweise zu erhalten.
+Beim Speichern bleibt die vorhandene Topic-Einstellung erhalten.
+
+### Meldungen und Fehlerbehebung
+
+- **`HA DATEN` / `FEHLEN`:** Das Skript hat noch keine Sensordaten erhalten
+  oder seit drei Minuten keine Aktualisierung mehr. Prüfe, ob die Automation
+  in Home Assistant aktiviert ist, MQTT verbunden ist und beide Topics
+  übereinstimmen.
+- **Die Dashboard-App fehlt vollständig:** Das Skript wurde nicht installiert
+  oder gespeichert oder noch nicht mit **Show on the clock** zur App-Rotation
+  hinzugefügt. Der Blueprint sendet nur Daten. Ohne Skript kann auf dem TC002
+  nichts einen Hinweis anzeigen oder das fehlende Skript erkennen. MQTT kann
+  die Daten trotzdem speichern, auch wenn kein Skript sie empfängt. Zeigt
+  AWTRIX einen roten `ERR:`-Bildschirm, findest du den Skriptfehler unter
+  **Scripts**.
+- **`PV?`, `NETZ?`, `AKKU?` oder `BAT?`:** Der zugehörige Sensorwert fehlt oder
+  ist nicht verfügbar. `AKKU?` betrifft den Batteriestand; `BAT?` die
+  Batterieleistung, die mit Speicher für die Berechnung des Hausverbrauchs
+  benötigt wird.
+- **`?` statt Sonne/Mond:** `sun.sun` fehlt oder liefert keine Sonnenhöhe.
+  Aktiviere die Sun-Integration und richte den Home-Assistant-Standort ein.
+- **`ERR`:** Der berechnete Hausverbrauch ist negativ. Prüfe Vorzeichen und
+  Werte der Sensoren.
 
 ### Sensoren und Berechnung
 
@@ -126,9 +177,10 @@ Geräteneustart wieder her.
 Der Hausverbrauch ist mit Speicher **PV + Netz − Batterieleistung**, ohne
 Speicher **PV + Netz**. Solar- und Netzsensor sind erforderlich; mit Speicher
 wird für einen gültigen Hauswert auch die Batterieleistung benötigt. Fehlende
-oder ungültige Werte werden als `--` angezeigt. Ein negativer berechneter
-Hauswert erscheint als `ERR` und weist auf widersprüchliche Vorzeichen oder
-Messwerte hin.
+oder ungültige Werte haben kurze Hinweise auf dem Display: `PV?` für Solar,
+`NETZ?` für Netz, `AKKU?` für Batteriestand und `BAT?` für Batterieleistung.
+Ein negativer berechneter Hauswert erscheint als `ERR` und weist auf
+widersprüchliche Vorzeichen oder Messwerte hin.
 
 Leistungswerte werden einheitlich formatiert: ganze Watt unter 999,5 W, eine
 Nachkommastelle in kW unter 9,95 kW und ganze kW ab 9,95 kW. Es wird

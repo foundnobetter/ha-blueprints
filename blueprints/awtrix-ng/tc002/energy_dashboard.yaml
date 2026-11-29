@@ -1,7 +1,7 @@
 blueprint:
-  name: Home Energy Dashboard (AWTRIX NG TC002) / Energie-Dashboard V1.3
+  name: Home Energy Dashboard (AWTRIX NG TC002) / Energie-Dashboard V1.4
   description: |
-    Version / Version: V1.3
+    Version / Version: V1.4
 
     EN: This blueprint sends retained sensor data to a local AWTRIX NG TC002
     script. Install `scripts/awtrix-ng/tc002/energy_dashboard.be` on the
@@ -19,7 +19,11 @@ blueprint:
     flows move as locally rendered pixel trails. Values use W below 1 kW, one
     decimal in kW below 10 kW, and whole kW from 10 kW, rounded half away from
     zero. The house value shows `ERR` if sensor readings calculate a negative
-    consumption.
+    consumption. Missing readings are marked `PV?`, `NETZ?`, `AKKU?` or `BAT?`;
+    `?` in place of the sun/moon means `sun.sun` is unavailable. With no fresh
+    data the script shows `HA DATEN` / `FEHLEN`. If the script is not installed,
+    no dashboard script is present to show a warning, and the blueprint cannot
+    detect that by itself.
 
     House consumption is PV + grid - battery power with storage, or PV + grid
     without storage. PV and grid readings are required; battery power is also
@@ -65,9 +69,13 @@ blueprint:
 
     Es sind keine zusätzlichen Icons erforderlich. Die Daten werden als
     retained MQTT-Nachricht übermittelt, damit das Display nach einem Neustart
-    den letzten Stand erhält. Ohne neue Daten werden Werte nach drei Minuten
-    abgedunkelt. Der TC002 benötigt die aktivierte MQTT-Verbindung zum selben
-    Broker wie Home Assistant.
+    den letzten Stand erhält. Fehlende Werte werden als `PV?`, `NETZ?`, `AKKU?`
+    oder `BAT?` markiert; `?` statt Sonne/Mond bedeutet, dass `sun.sun` nicht
+    verfügbar ist. Ohne neue Daten zeigt das Skript `HA DATEN` / `FEHLEN`.
+    Wenn das Skript nicht installiert ist, gibt es kein Dashboard-Skript, das
+    einen Hinweis anzeigen kann; der Blueprint kann das fehlende Skript nicht
+    selbst erkennen. Der TC002 benötigt dieselbe aktive MQTT-Verbindung wie
+    Home Assistant.
 
     By / Von https://github.com/foundnobetter/ha-blueprints
   domain: automation
