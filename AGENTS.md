@@ -8,6 +8,7 @@ Zentrale Struktur:
 
 - `blueprints/awtrix-ng/compact/`: Blueprints für kompakte AWTRIX-NG-Displays
 - `blueprints/awtrix-ng/tc002/`: TC002-spezifische Layouts mit 52 × 16 logischen Pixeln
+- `scripts/awtrix-ng/tc002/`: AWTRIX-NG-Skripte, die lokal auf dem TC002 laufen
 - `blueprints/awtrix3-svitrix/`: Blueprints für AWTRIX 3 / SVITRIX
 - `assets/`: Display-Screenshots, nach Firmware und Display geordnet
 - `docs/`: Installations- und Bedienungsanleitungen
@@ -31,18 +32,40 @@ Die YAML-Dateien sind Home Assistant Blueprints. Dabei gelten besondere Regeln:
 
 Jede Variante hat eigene Semantik:
 
-- AWTRIX NG: MQTT-Payloads unter `/cmd/apps/pushed/...`
+- AWTRIX NG compact: MQTT-Payloads unter `/cmd/apps/pushed/...`
+- AWTRIX NG TC002: lokale Skripte und ein retained MQTT-Sensordatenkanal
 - AWTRIX 3 / SVITRIX: MQTT-Payloads unter `/custom/...`
 - AWTRIX NG verwendet AWTRIX Hub-Icon-Namen
 - AWTRIX 3 / SVITRIX verwendet LaMetric Icon IDs
 
 Wenn ein Blueprint bearbeitet wird, muss die passende Variante ausgewählt und die Anleitung unter `docs/` angepasst werden.
 
-### 3) Dateien sind Konfigurationsartefakte
+### 3) TC002-Animationen lokal ausführen
+
+- Flüssige TC002-Animationen laufen als AWTRIX-NG-Skript auf dem Display, nicht als
+  häufige MQTT-Bildfolgen aus Home Assistant.
+- Home Assistant überträgt Messwerte bei Zustandsänderungen sowie in einem
+  seltenen Heartbeat. MQTT-Nachrichten für den Datenkanal sind retained, damit
+  ein neu gestartetes Skript den letzten Stand erhält.
+- Das TC002-Skript zeichnet Frames lokal in `draw()` und bezieht Messwerte
+  ausschließlich aus seinem MQTT-Callback. Keine Sensorabfragen, MQTT-Aufrufe
+  oder unnötigen Berechnungen in jedem Frame.
+- Jeder TC002-Blueprint, der das lokale Dashboard-Skript versorgt, muss dessen
+  MQTT-Datentopic und Datenformat einhalten. Installations- und
+  Fehlerbehebungshinweise gehören in `docs/awtrix-ng-tc002.md`.
+- Das TC002-Dashboard verwendet `sun.sun` für Tageszeit und Dämmerung. Die
+  Anleitung muss die aktivierte Sun-Integration und einen eingerichteten
+  Home-Assistant-Standort nennen.
+- Der TC002-Blueprint veröffentlicht bei Änderungen relevanter Sensoren und
+  mit einem Heartbeat pro Minute; keine Anzeige- oder Animationsframes über
+  Home Assistant senden.
+
+### 4) Dateien sind Konfigurationsartefakte
 
 Die Projektdateien sind hauptsächlich:
 
 - Blueprint-YAMLs
+- AWTRIX-NG-Skripte für lokal ausgeführte TC002-Animationen
 - Screenshots
 - README-Dokumentation
 

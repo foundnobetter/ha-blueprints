@@ -2,180 +2,154 @@
 
 ## English
 
-The TC002 layout uses **52 × 16 pixels (832 pixels total)**. AWTRIX NG layouts
-and drawing commands address this full grid directly. The energy dashboard has
-no quadrant dividers or scrolling text: the house fills the center, the battery
-is at lower left when storage is enabled, and the power pole is at right.
+The TC002 dashboard uses the full **52 × 16 pixel** display. Unlike the
+compact-display blueprints, it is rendered by an AWTRIX NG script stored and
+run on the TC002. Home Assistant sends sensor data; it does not send animation
+frames.
 
 ## Requirements
 
-- Home Assistant with the MQTT integration and a configured location for `sun.sun`
-- TC002 running AWTRIX NG, connected to the same MQTT broker with Home Assistant discovery enabled
-- Solar power and grid power sensors
-- Battery level and battery power sensors when using PV storage
+- Home Assistant with MQTT integration and the **Sun integration** enabled
+- A configured Home Assistant location so `sun.sun` provides sun elevation
+- TC002 running AWTRIX NG, connected to the same MQTT broker as Home Assistant
+- Solar and grid power sensors; battery level and power sensors when storage is
+  enabled
 
 ## Home Energy Dashboard
 
-Current version: **V1.2**
+Current version: **V1.3**
 
-[![Import Home Energy Dashboard V1.2](https://img.shields.io/badge/Import-Energy%20Dashboard%20V1.2-blue?style=flat-square)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Ffoundnobetter%2Fha-blueprints%2Fmain%2Fblueprints%2Fawtrix-ng%2Ftc002%2Fenergy_dashboard.yaml)
-
-Select the TC002 and the solar and grid sensors. If your system has a battery,
-also select its level and power sensors. Otherwise enable **I have no PV
-storage**; the battery inputs will be hidden and battery sensors will not be
-queried. This option is off by default, which keeps the existing storage mode.
-
-- **Solar power (W):** drives the solar value and animation; required for house consumption.
-- **Grid power (W):** positive means import, negative means export; required for house consumption.
-- **Battery level (%):** when storage is enabled, controls battery fill, color and percentage only. It is not part of the consumption calculation.
-- **Battery power (W):** when storage is enabled, positive means charging and negative means discharging. It animates battery flow and is required for house consumption.
-
-With storage, house consumption is calculated as **PV + grid − battery power**.
-Without storage, it is **PV + grid**. PV and grid readings are always required;
-battery power is also required with storage. If a required reading is missing
-or invalid, the value displays `--`. Power sensors must report watts.
-Battery-level readings are clamped to 0–100%.
-
-With storage, the four values align in two rows: PV and house consumption share
-the upper row; battery percentage and grid power share the lower row. Without
-storage, the battery graphic and percentage are removed, and the solar value
-is centered vertically in the open space to the left of the house. The house
-consumption value sits above the grid value. All values use static boxes and do
-not scroll.
-
-At exactly 0 W, the solar symbol is a moon. As production rises above zero, an
-orange sun rises in stages; at the configured high threshold it becomes a full
-yellow sun. The threshold settings default to 1,000 W for the middle sunrise
-stage and 10,000 W for the full sun; their maximums are 10,000 W and 20,000 W.
-Multiple sun-colored pixels move across the dark gray roof panels while
-producing power.
-
-The battery graphic fills according to charge and changes from red below 25%,
-to yellow from 25% through 59%, and green at 60% or higher. Grid import is coral
-and export green. Battery-flow pixels are green while charging and yellow while
-discharging.
-
-House, windows, door, power pole and grass use day, twilight and night colors
-based on `sun.sun` elevation (the TC002 has no ambient-light sensor). The layout
-background is black, so unused LEDs remain off. At night, the door and unlit
-windows contrast more strongly with the facade. Lit windows glow warm white
-with a soft yellow tint, nearly as bright as the battery indicator at 57%.
-The panels sit one pixel farther left relative to the house, leaving the panel
-area free of roof outlines while keeping the roof outline symmetric. A grass
-strip runs beneath the facade. The two 2×2 windows cycle through left on, right
-on, both on and both off, staying in each state for five seconds. When both are
-off, a dim warm pixel suggests light in the hall behind the entrance door.
-
-The compact house leaves two rows clear above its roof and rests on the grass.
-The value fields are widened to fit common readings such as `500W`, `23kW` and
-`100%`. Grid power and house consumption are right-aligned so their `W`
-suffixes line up vertically. Only the power pole's middle arm remains, clear of
-the text.
-
-Solar and grid changes update the app immediately. A five-second refresh drives
-the animations and refreshes battery values when storage is enabled. The app's
-10-second lifetime removes stale data if Home Assistant stops updating.
-
-No icon downloads are needed. The pushed app is named `energy_dashboard`;
-arrange it in the rotation from the TC002's web UI if you want to change its
-position. See AWTRIX NG's native [TC002 layout
-documentation](https://blueforcer.github.io/awtrix-ng/tc002/guides/layouts/).
-
-## Deutsch
-
-Das TC002-Layout nutzt **52 × 16 Pixel (832 Pixel insgesamt)**. AWTRIX NG
-zeichnet direkt auf diesem vollständigen Raster. Das Energie-Dashboard hat
-keine Quadrantentrenner und keinen laufenden Text: Das Haus steht mittig, die
-Batterie steht mit Speicher links unten; ohne Speicher entfällt sie. Der
-Strommast steht rechts.
-
-### Voraussetzungen
-
-- Home Assistant mit MQTT-Integration und eingerichtetem Standort für `sun.sun`.
-- Ulanzi TC002 mit AWTRIX NG, verbunden mit demselben MQTT-Broker wie
-  Home Assistant. Home-Assistant-Discovery muss in AWTRIX NG aktiviert sein.
-- Sensoren für Solarleistung und Netzleistung.
-- Bei einer PV-Anlage mit Speicher zusätzlich Sensoren für Batteriestand und
-  Batterieleistung.
+[![Import Home Energy Dashboard V1.3](https://img.shields.io/badge/Import-Energy%20Dashboard%20V1.3-blue?style=flat-square)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Ffoundnobetter%2Fha-blueprints%2Fmain%2Fblueprints%2Fawtrix-ng%2Ftc002%2Fenergy_dashboard.yaml)
 
 ### Installation
 
-1. Klicke auf **Import Home Energy Dashboard V1.2** und bestätige den Import
-   in Home Assistant.
-2. Erstelle eine Automation aus dem Blueprint.
-3. Wähle den TC002 sowie Solar- und Netzsensor aus. Mit Speicher wählst du
-   zusätzlich Batterie-Ladezustand und Batterieleistung aus. Ohne Speicher
-   aktivierst du **Ich habe keinen Speicher**; dadurch werden die
-   Batterie-Eingaben ausgeblendet und Batteriesensoren nicht abgefragt. Der
-   Haken ist standardmäßig nicht gesetzt; damit bleibt der Speichermodus aktiv.
-4. Prüfe, dass alle Leistungssensoren Watt melden und dass die Netz- sowie
-   gegebenenfalls Batterieleistung die unten beschriebenen Vorzeichen verwenden.
-5. Speichere und aktiviere die Automation. Die App heißt `energy_dashboard`.
-   Ihre Position kannst du in der Weboberfläche des TC002 in der Rotation
-   einstellen.
+1. In the AWTRIX NG web interface, open **Scripts**, press **+**, and name
+   the app `Energy Dashboard`.
+2. Replace the editor contents with
+   [`scripts/awtrix-ng/tc002/energy_dashboard.be`](../scripts/awtrix-ng/tc002/energy_dashboard.be)
+   and press **Save**.
+3. Set **MQTT data topic** in the script settings to the topic you will use in
+   Home Assistant. The default is
+   `ha_blueprints/tc002/energy_dashboard`.
+4. Press **Show on the clock** once to add the saved script to the app
+   rotation. See the official [AWTRIX NG scripting
+   guide](https://blueforcer.github.io/awtrix-ng/tc002/guides/scripting/).
+5. Import this blueprint and create an automation. Select the same data topic,
+   your solar and grid sensors, and—when using storage—the battery level and
+   battery power sensors. Without storage, enable **I have no PV storage**.
+6. Save and enable the automation.
 
-Zusätzliche Icons müssen nicht installiert werden.
+The MQTT topic in the script and automation must match exactly. The retained
+message lets the display recover the latest sensor values after a script or
+device restart.
 
-### Sensoren und Hausverbrauch
+### Sensors and calculation
 
-Mit Speicher wird der Hausverbrauch als **PV-Leistung + Netzleistung -
-Batterieleistung** berechnet. Ohne Speicher lautet die Rechnung **PV-Leistung +
-Netzleistung**. PV- und Netzsensor sind immer erforderlich; mit Speicher muss
-auch die Batterieleistung einen gültigen Zahlenwert liefern. Fehlt ein
-erforderlicher Wert oder ist er ungültig, erscheint `--`. Der Batteriestand
-wird nur für die Batterieanzeige verwendet und geht nicht in die Rechnung ein.
+- **Solar power (W):** production; negative readings are treated as positive.
+- **Grid power (W):** positive means import; negative means export.
+- **Battery level (%):** charge level, clamped to 0–100%; used for the battery
+  graphic and percentage only.
+- **Battery power (W):** positive means charging; negative means discharging.
 
-- **Solarleistung (W):** aktuelle PV-Erzeugung. Negative Werte werden als
-  positive behandelt. Für den Hausverbrauch zusammen mit Netzleistung
-  erforderlich.
-- **Netzleistung (W):** positiv bedeutet Strombezug, negativ bedeutet
-  Einspeisung. Zusammen mit PV-Leistung für den Hausverbrauch erforderlich.
-- **Batteriestand (%):** Ladezustand, auf 0 bis 100 % begrenzt. Steuert nur
-  mit Speicher den Füllstand, die Farbe und die Prozentzahl der Batterie.
-- **Batterieleistung (W):** positiv bedeutet Laden, negativ bedeutet
-  Entladen. Mit Speicher für den Hausverbrauch erforderlich; steuert außerdem
-  die Animation des Batteriestroms.
+House consumption is **PV + grid − battery power** with storage, and **PV +
+grid** without storage. Solar and grid readings are required; battery power is
+also required for a valid house value when storage is enabled. Missing or
+invalid readings display `--`. A negative calculated house value displays
+`ERR`, indicating inconsistent sensor signs or readings.
 
-Mit Speicher stehen die vier Werte in zwei Zeilen: PV und Hausverbrauch oben,
-Batterieprozent und Netzleistung darunter. Ohne Speicher entfallen
-Batterieanzeige und Prozentwert; die PV-Leistung wird mittig im freien Bereich
-links neben dem Haus angezeigt. Der Hausverbrauch steht über dem Netzwert. Alle
-Werte stehen fest und laufen nicht durch.
+Power values use one consistent format: whole watts below 999.5 W, one decimal
+in kW below 9.95 kW, and whole kW from 9.95 kW. Rounding is commercial
+(half away from zero).
 
-### Anzeige und Animation
+### Layout and animation
 
-Bei 0 W erscheint ein Mond. Mit steigender Erzeugung geht eine orange Sonne
-stufenweise auf; ab der oberen Schwelle erscheint sie vollständig gelb.
-Standardwerte sind 1000 W für die mittlere und 10000 W für die volle
-Sonnenstufe. Lichtpunkte bewegen sich über die nach links geneigten dunklen
-Dachmodule.
+The house is centered, solar is at upper left, the optional battery is at
+lower left, and grid is at the right. A sun or crescent moon reflects
+astronomical day/night from `sun.sun`; solar production changes the sun's
+intensity and rays. House, windows, door, pole and grass follow a coordinated
+day, twilight and night palette.
 
-Die Batterie füllt sich entsprechend dem Ladezustand und ist unter 25 % rot,
-von 25 bis 59 % gelb und ab 60 % grün. Netzbezug wird korallfarben,
-Einspeisung grün dargestellt. Batteriestrom wird beim Laden grün und beim
-Entladen gelb animiert.
+Energy-flow particles are animated locally by the TC002 script. The display
+draws at its own frame rate (about 40 frames per second while the script is
+shown); Home Assistant publishes only when an input sensor or `sun.sun`
+changes, plus a one-minute heartbeat. This keeps smooth animation independent
+of sensor update frequency. Grid power is shown as a magnitude: coral flow
+toward the house means import, while green flow away from it means export.
 
-Haus, Fenster, Tür, Mast und Gras wechseln abhängig von der Sonnenhöhe in
-Home Assistant zwischen Tages-, Dämmerungs- und Nachtfarben. Der Hintergrund
-ist schwarz, damit nicht verwendete LEDs ausgeschaltet bleiben. Nachts heben
-sich Tür und dunkle Fenster stärker von der Fassade ab. Der TC002 besitzt
-keinen Umgebungslichtsensor. Die
-Dachmodule sitzen relativ zum Haus ein Pixel weiter links. Im Modulbereich ist
-keine Dachkontur sichtbar; das Dach ist symmetrisch gezeichnet. Ein
-Rasenstreifen verläuft unter der Fassade. Die beiden 2×2-Fenster wechseln alle
-fünf Sekunden zwischen linkem Fenster, rechtem Fenster, beiden Fenstern und
-ausgeschalteten Fenstern. Sie leuchten in einem warmweißen, leicht gelblichen
-Farbton, fast so hell wie die Batterieanzeige bei 57 %. Wenn beide Fenster aus
-sind, zeigt ein schwaches warmes Pixel Licht im Flur an.
+## Deutsch
 
-Das kompakte Haus lässt über dem Dach zwei Pixelreihen frei und steht auf dem
-Rasen. Die Wertefelder sind verbreitert, damit typische Werte wie `500W`,
-`23kW` und `100%` hineinpassen. Netz- und Hausverbrauch sind rechtsbündig, damit
-die `W`-Einheiten untereinanderstehen. Der Strommast hat nur den mittleren
-Ausleger, damit die Buchstaben frei bleiben.
+Das TC002-Dashboard nutzt die vollständige Auflösung von **52 × 16 Pixeln**.
+Anders als die Blueprints für kompakte Displays wird es von einem AWTRIX-NG-
+Skript gezeichnet, das auf dem TC002 gespeichert ist und dort läuft. Home
+Assistant sendet Sensordaten, keine Animationsbilder.
 
-Solar- und Netzwerte werden bei Sensoränderungen aktualisiert. Eine
-Aktualisierung alle fünf Sekunden steuert die Animation und aktualisiert auch
-die Batteriewerte. Ohne Aktualisierung läuft die App nach 10 Sekunden ab.
-Weitere technische Informationen zum TC002-Raster stehen in
-der offiziellen [AWTRIX-NG-Layout-Dokumentation](https://blueforcer.github.io/awtrix-ng/tc002/guides/layouts/).
+### Voraussetzungen
+
+- Home Assistant mit MQTT-Integration und aktivierter **Sun-Integration**
+- Ein eingerichteter Standort in Home Assistant, damit `sun.sun` die
+  Sonnenhöhe liefert
+- TC002 mit AWTRIX NG, verbunden mit demselben MQTT-Broker wie Home Assistant
+- Solar- und Netzsensor; mit Speicher zusätzlich Batterie-Ladezustand und
+  Batterieleistung
+
+### Installation
+
+1. Öffne in der AWTRIX-NG-Weboberfläche **Scripts**, drücke **+** und nenne
+   die App `Energy Dashboard`.
+2. Ersetze den Editorinhalt durch
+   [`scripts/awtrix-ng/tc002/energy_dashboard.be`](../scripts/awtrix-ng/tc002/energy_dashboard.be)
+   und drücke **Save**.
+3. Stelle in den Skripteinstellungen unter **MQTT data topic** dasselbe Topic
+   ein, das du in Home Assistant verwendest. Standard:
+   `ha_blueprints/tc002/energy_dashboard`.
+4. Drücke einmal **Show on the clock**, damit das gespeicherte Skript in der
+   App-Rotation erscheint. Siehe die offizielle [AWTRIX-NG-
+   Skriptanleitung](https://blueforcer.github.io/awtrix-ng/tc002/guides/scripting/).
+5. Importiere diesen Blueprint und erstelle eine Automation. Wähle dasselbe
+   Datentopic sowie Solar- und Netzsensor aus. Mit Speicher wählst du außerdem
+   Batterie-Ladezustand und Batterieleistung; ohne Speicher aktivierst du
+   **Ich habe keinen Speicher**.
+6. Speichere und aktiviere die Automation.
+
+Das MQTT-Topic im Skript und in der Automation muss exakt übereinstimmen. Die
+retained Nachricht stellt den letzten Sensorstand nach einem Skript- oder
+Geräteneustart wieder her.
+
+### Sensoren und Berechnung
+
+- **Solarleistung (W):** Erzeugung; negative Werte werden als positiv behandelt.
+- **Netzleistung (W):** positiv bedeutet Strombezug, negativ Einspeisung.
+- **Batteriestand (%):** Ladezustand, auf 0–100 % begrenzt; steuert nur
+  Batterieanzeige und Prozentwert.
+- **Batterieleistung (W):** positiv bedeutet Laden, negativ Entladen.
+
+Der Hausverbrauch ist mit Speicher **PV + Netz − Batterieleistung**, ohne
+Speicher **PV + Netz**. Solar- und Netzsensor sind erforderlich; mit Speicher
+wird für einen gültigen Hauswert auch die Batterieleistung benötigt. Fehlende
+oder ungültige Werte werden als `--` angezeigt. Ein negativer berechneter
+Hauswert erscheint als `ERR` und weist auf widersprüchliche Vorzeichen oder
+Messwerte hin.
+
+Leistungswerte werden einheitlich formatiert: ganze Watt unter 999,5 W, eine
+Nachkommastelle in kW unter 9,95 kW und ganze kW ab 9,95 kW. Es wird
+kaufmännisch gerundet.
+
+### Layout und Animation
+
+Das Haus steht mittig, Solar oben links, die optionale Batterie unten links
+und das Netz rechts. `sun.sun` bestimmt anhand des astronomischen Tageslaufs,
+ob Sonne oder Mondsichel erscheint. Die Solarleistung steuert Intensität und
+Strahlen der Sonne. Haus, Fenster, Tür, Mast und Gras verwenden abgestimmte
+Tag-, Dämmerungs- und Nachtfarben.
+
+Die Energieflüsse werden lokal vom Skript auf dem TC002 animiert. Das Display
+zeichnet mit seiner eigenen Bildrate (etwa 40 Bilder pro Sekunde, solange das
+Skript angezeigt wird). Home Assistant veröffentlicht nur bei Änderung eines
+Eingangssensors oder von `sun.sun` sowie zusätzlich einen Heartbeat pro
+Minute. So bleibt die Animation unabhängig von der Aktualisierungsrate der
+Sensoren flüssig. Die Netzleistung wird als Betrag angezeigt: Korallfarbene
+Bewegung zum Haus bedeutet Netzbezug, grüne Bewegung vom Haus weg bedeutet
+Einspeisung.
+
+Weitere technische Informationen zum TC002-Raster stehen in der offiziellen
+[AWTRIX-NG-Layout-Dokumentation](https://blueforcer.github.io/awtrix-ng/tc002/guides/layouts/).

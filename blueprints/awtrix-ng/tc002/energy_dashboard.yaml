@@ -1,97 +1,85 @@
 blueprint:
-  name: Home Energy Dashboard (AWTRIX NG TC002) / Energie-Dashboard V1.2
+  name: Home Energy Dashboard (AWTRIX NG TC002) / Energie-Dashboard V1.3
   description: |
-    Version / Version: V1.2
+    Version / Version: V1.3
 
-    EN: A full-resolution energy illustration for the Ulanzi TC002 running
-    AWTRIX NG, using its 52 x 16 pixel layout. The centered, compact house has
-    solar panels angled left toward the sun or moon at upper left, one pixel
-    farther left relative to the house, leaving the roof's right outline
-    visible. It stands on the grass with space above its roof. Grid values are
-    right-aligned, and the pole has one central arm. House, windows, door, pole
-    and grass change tone with Home Assistant's sun elevation. The background
-    is black so unused LEDs are off. At night, the door and unlit windows
-    contrast more clearly with the facade; lit windows use a bright warm-white
-    yellow.
-    With storage, the battery is at lower left; without storage, its graphic is
-    removed and solar power moves
-    to the center-left. The windows cycle through left,
-    right, both and off, five seconds per state; a dim hall light appears
-    behind the door when both windows are off. At zero solar production, a moon
-    appears; otherwise the sun rises in stages and animated pixels move left
-    across the panels.
+    EN: This blueprint sends retained sensor data to a local AWTRIX NG TC002
+    script. Install `scripts/awtrix-ng/tc002/energy_dashboard.be` on the
+    display and set its MQTT data topic to the same topic selected below.
+    Home Assistant publishes on sensor changes and once a minute as a
+    heartbeat; the display script draws locally at the firmware frame rate,
+    so animation does not depend on MQTT update frequency.
+
+    The dashboard uses the TC002's 52 x 16 pixels: a house in the center, solar
+    at upper left, battery at lower left, and grid at right. Solar output
+    changes the sun's color and rays; `sun.sun` elevation decides whether the
+    display shows a sun or a crescent moon. The Sun integration must be enabled
+    and a Home Assistant location configured. House, windows, door, pole and
+    grass use a consistent day, twilight and night palette. Grid and battery
+    flows move as locally rendered pixel trails. Values use W below 1 kW, one
+    decimal in kW below 10 kW, and whole kW from 10 kW, rounded half away from
+    zero. The house value shows `ERR` if sensor readings calculate a negative
+    consumption.
 
     House consumption is PV + grid - battery power with storage, or PV + grid
-    without storage. PV and grid readings are always required; battery power is
-    required only with storage. Otherwise the value is --. There are no
-    quadrant dividers or scrolling text.
+    without storage. PV and grid readings are required; battery power is also
+    required for a valid house value when storage is enabled. Battery charge
+    percentage controls only the battery graphic and value.
 
     EN sensor conventions:
     - Solar power: production in watts; negative values are treated as positive.
-      Required with grid power to calculate house consumption.
-    - Grid power: watts; positive = import, negative = export. Required with PV
-      to calculate house consumption.
-    - Battery level: state of charge in percent (clamped to 0-100%); only used
-      with storage and not in the house-consumption calculation.
-    - Battery power: positive = charging, negative = discharging. Required with
-      storage for consumption; also drives battery-flow animation.
+    - Grid power: watts; positive = import, negative = export.
+    - Battery level: state of charge in percent, clamped to 0-100%.
+    - Battery power: positive = charging, negative = discharging.
 
-    DE: Das Energie-Dashboard nutzt die volle Auflösung des Ulanzi TC002 mit
-    AWTRIX NG: 52 x 16 Pixel. Die Solarmodule am Hausdach sind nach links zur
-    Sonne oder zum Mond links oben geneigt und liegen relativ zum Haus ein Pixel
-    weiter links, sodass die rechte Dachkontur sichtbar bleibt. Das kompakte
-    Haus steht auf dem Rasen und lässt über dem Dach zwei Pixelreihen frei.
-    Netz- und Hausverbrauchswerte sind rechtsbündig, der Mast hat nur einen
-    mittleren Ausleger. Mit Speicher steht die Batterie links unten; ohne
-    Speicher entfallen Batterieanzeige und Batteriedaten, und die Solarleistung
-    erscheint mittig links. Der Strommast bleibt rechts. Der Hintergrund ist
-    schwarz, damit nicht verwendete LEDs aus sind. Nachts heben sich Tür und
-    unbeleuchtete Fenster stärker von der Fassade ab; leuchtende Fenster haben
-    einen hellen warmweißen, leicht gelblichen Farbton.
-    Haus, Fenster, Tür, Mast und Gras wechseln ihre Farben passend zur
-    Sonnenhöhe in Home Assistant. Die Fenster leuchten abwechselnd links,
-    rechts, beide oder gar nicht; jede Phase dauert fünf Sekunden.
-    Sind beide Fenster aus, leuchtet hinter der Haustür ein schwaches Flurlicht.
-    Bei 0 W erscheint der Mond, sonst geht die Sonne stufenweise auf und
-    animierte Lichtpunkte bewegen sich nach links über die Module.
+    DE: Dieser Blueprint sendet gespeicherte Sensordaten an ein lokales
+    AWTRIX-NG-Skript auf dem TC002. Installiere
+    `scripts/awtrix-ng/tc002/energy_dashboard.be` auf dem Display und trage dort
+    dasselbe MQTT-Datentopic ein wie unten im Blueprint. Home Assistant
+    veröffentlicht bei Sensoränderungen und einmal pro Minute als Heartbeat;
+    das Display-Skript zeichnet lokal mit der Bildrate der Firmware. Die
+    Animation ist dadurch nicht von der MQTT-Aktualisierungsrate abhängig.
+
+    Das Dashboard nutzt die 52 x 16 Pixel des TC002: Haus mittig, Solar oben
+    links, Batterie unten links und Netz rechts. Die Solarleistung verändert
+    Farbe und Strahlen der Sonne; die Sonnenhöhe von `sun.sun` bestimmt Sonne
+    oder Mondsichel. Die Sun-Integration muss aktiviert und ein Home-Assistant-
+    Standort eingerichtet sein. Haus, Fenster, Tür, Mast und Gras verwenden
+    eine konsistente Tag-, Dämmerungs- und Nachtpalette. Netz- und
+    Batteriestrom bewegen sich als lokal gezeichnete Pixelspuren. Leistungswerte
+    erscheinen unter 1 kW in W, unter 10 kW mit einer Nachkommastelle in kW
+    und ab 10 kW als ganze kW; gerundet wird kaufmännisch. Ergibt die
+    Sensorberechnung einen negativen Hausverbrauch, zeigt das Feld `ERR`.
 
     Der Hausverbrauch wird mit Speicher als PV + Netz - Batterieleistung und
-    ohne Speicher als PV + Netz berechnet. PV- und Netzwerte sind immer
-    erforderlich; die Batterieleistung nur mit Speicher. Andernfalls erscheint
-    --. Der Batteriestand wird nur für Grafik und Prozentwert verwendet.
-    Es gibt keine Quadrantentrenner und keinen laufenden Text.
+    ohne Speicher als PV + Netz berechnet. Solar- und Netzsensor sind
+    erforderlich; mit Speicher wird auch die Batterieleistung für einen
+    gültigen Hausverbrauch benötigt. Der Batteriestand steuert nur Grafik und
+    Prozentwert.
 
     DE Sensorkonventionen:
-    - Solarleistung: Erzeugung in Watt; negative Werte werden als positiv
-      behandelt. Für den Hausverbrauch zusammen mit Netzleistung erforderlich.
-    - Netzleistung: Watt; positiv = Netzbezug, negativ = Einspeisung. Für den
-      Hausverbrauch zusammen mit PV erforderlich.
-    - Batteriestand: Ladezustand in Prozent (auf 0-100 % begrenzt); wird nicht
-      für die Berechnung des Hausverbrauchs verwendet und nur mit Speicher
-      benötigt.
-    - Batterieleistung: positiv = Laden, negativ = Entladen. Für den
-      Hausverbrauch mit Speicher erforderlich; steuert außerdem die Animation
-      des Batteriestroms.
+    - Solarleistung: Erzeugung in Watt; negative Werte werden als positiv behandelt.
+    - Netzleistung: Watt; positiv = Netzbezug, negativ = Einspeisung.
+    - Batteriestand: Ladezustand in Prozent, begrenzt auf 0-100 %.
+    - Batterieleistung: positiv = Laden, negativ = Entladen.
 
-    Es sind keine zusätzlichen Icons erforderlich. Aktualisiert wird bei
-    Sensoränderungen und alle fünf Sekunden für Animationen. Tageslicht richtet
-    sich nach dem Standort in Home Assistant und dem Sensor sun.sun; der TC002
-    hat keinen Umgebungslichtsensor. Ohne Aktualisierung läuft die App nach
-    10 Sekunden ab.
+    Es sind keine zusätzlichen Icons erforderlich. Die Daten werden als
+    retained MQTT-Nachricht übermittelt, damit das Display nach einem Neustart
+    den letzten Stand erhält. Ohne neue Daten werden Werte nach drei Minuten
+    abgedunkelt. Der TC002 benötigt die aktivierte MQTT-Verbindung zum selben
+    Broker wie Home Assistant.
 
     By / Von https://github.com/foundnobetter/ha-blueprints
   domain: automation
   source_url: https://raw.githubusercontent.com/foundnobetter/ha-blueprints/main/blueprints/awtrix-ng/tc002/energy_dashboard.yaml
   input:
-    awtrix:
-      name: AWTRIX NG TC002 / TC002 mit AWTRIX NG
-      description: "EN: Select the TC002 running AWTRIX NG. DE: Wähle den TC002 mit AWTRIX NG."
+    state_topic:
+      name: Dashboard MQTT data topic / MQTT-Datentopic des Dashboards
+      description: "EN: Use the same topic in the local TC002 script. DE: Trage dasselbe Topic im lokalen TC002-Skript ein."
+      default: "ha_blueprints/tc002/energy_dashboard"
       selector:
-        device:
-          filter:
-            - integration: mqtt
-              manufacturer: Blueforcer
-          multiple: true
+        text:
+          type: text
     solar_power_sensor:
       name: Solar power sensor / Solarleistungssensor
       description: "EN: Current solar production in W. Required with grid power for house consumption; battery power is also required when storage is enabled. DE: Aktuelle Solarerzeugung in W. Zusammen mit Netzleistung für den Hausverbrauch erforderlich; mit Speicher wird auch die Batterieleistung benötigt."
@@ -193,7 +181,7 @@ blueprint:
 mode: single
 
 variables:
-  device_ids: !input awtrix
+  state_topic: !input state_topic
   solar_sensor: !input solar_power_sensor
   grid_sensor: !input grid_power_sensor
   no_pv_storage: !input no_pv_storage
@@ -203,303 +191,46 @@ variables:
   threshold_low: !input threshold_low
   grid_tolerance: !input grid_tolerance
   battery_power_tolerance: !input battery_power_tolerance
-  devices_topics: >-
-    {%- macro get_device_topic(device_id) %}
-      {%- set entities = device_entities(device_id) | select('search', 'mqtt_prefix') | list %}
-      {{- states(entities[0]) if entities else 'unknown' }}
-    {%- endmacro %}
-    {%- set ns = namespace(topics=[]) %}
-    {%- for device_id in device_ids %}
-      {%- set prefix = get_device_topic(device_id) | replace(' ', '') | trim %}
-      {%- if prefix not in ['unknown', 'unavailable', ''] %}
-        {%- set ns.topics = ns.topics + [prefix ~ '/cmd/apps/pushed/energy_dashboard'] %}
-      {%- endif %}
-    {%- endfor %}
-    {{ ns.topics }}
-  payload: >-
-    {%- macro format_power(watts) -%}
-      {%- if watts >= 999500000000 -%}
-        {%- set scaled = watts / 1000000000000 -%}
-        {%- set unit = 'TW' -%}
-      {%- elif watts >= 999500000 -%}
-        {%- set scaled = watts / 1000000000 -%}
-        {%- set unit = 'GW' -%}
-      {%- elif watts >= 999500 -%}
-        {%- set scaled = watts / 1000000 -%}
-        {%- set unit = 'MW' -%}
-      {%- elif watts >= 999.5 -%}
-        {%- set scaled = watts / 1000 -%}
-        {%- set unit = 'kW' -%}
-      {%- else -%}
-        {%- set display = watts | round(0) | int -%}
-        {%- if watts > 0 and display == 0 -%}
-          {%- set display = 1 -%}
-        {%- endif -%}
-        {{- display | string ~ 'W' -}}
-      {%- endif -%}
-      {%- if watts >= 999.5 -%}
-        {%- set display = (scaled | round(1) | string) if scaled < 9.95 else (scaled | round(0) | int | string) -%}
-        {{- display ~ unit -}}
-      {%- endif -%}
-    {%- endmacro %}
-    {%- set solar_state = states(solar_sensor) %}
-    {%- set grid_state = states(grid_sensor) %}
-    {%- set battery_state = states(battery_sensor) if not no_pv_storage else 'unknown' %}
-    {%- set solar_valid = solar_state | is_number %}
-    {%- set grid_valid = grid_state | is_number %}
-    {%- set battery_valid = battery_state | is_number %}
-    {%- set solar_watts = solar_state | float(0) | abs %}
-    {%- set grid_watts = grid_state | float(0) %}
-    {%- set battery_soc = [0, [battery_state | float(0) | round(0) | int, 100] | min] | max %}
-    {%- set solar_high = [threshold_high | float(400), threshold_low | float(100)] | max %}
-    {%- set solar_low = [threshold_high | float(400), threshold_low | float(100)] | min %}
-    {%- set tolerance = grid_tolerance | float(20) %}
-    {%- set battery_tolerance = battery_power_tolerance | float(5) %}
-    {%- set has_battery_power = not no_pv_storage and battery_power_sensor not in [none, ''] %}
-    {%- set battery_power_state = states(battery_power_sensor) if has_battery_power else 'unknown' %}
-    {%- set battery_power_valid = battery_power_state | is_number %}
-    {%- set battery_power = battery_power_state | float(0) %}
-    {%- set home_consumption_valid = solar_valid and grid_valid and (no_pv_storage or (has_battery_power and battery_power_valid)) %}
-    {%- set home_consumption_watts = solar_watts + grid_watts - (battery_power if not no_pv_storage else 0) %}
-    {%- set solar_text = format_power(solar_watts) if solar_valid else '--' %}
-    {%- set solar_text_align = 'center' if no_pv_storage else 'start' if solar_watts == 0 else 'end' %}
-    {%- set grid_text = format_power(grid_watts | abs) if grid_valid else '--' %}
-    {%- set home_consumption_text = (('-' ~ format_power(home_consumption_watts | abs)) if home_consumption_watts < 0 else format_power(home_consumption_watts)) if home_consumption_valid else '--' %}
-    {%- if not solar_valid %}
-      {%- set solar_stage = 'unknown' %}
-      {%- set solar_color = '#718096' %}
-    {%- elif solar_watts == 0 %}
-      {%- set solar_stage = 'moon' %}
-      {%- set solar_color = '#AFC4D8' %}
-    {%- elif solar_watts >= solar_high %}
-      {%- set solar_stage = 'full' %}
-      {%- set solar_color = '#F6D365' %}
-    {%- elif solar_watts >= solar_low %}
-      {%- set solar_stage = 'rising' %}
-      {%- set solar_color = '#FFB45F' %}
-    {%- else %}
-      {%- set solar_stage = 'dawn' %}
-      {%- set solar_color = '#FF9253' %}
-    {%- endif %}
-    {%- if not grid_valid %}
-      {%- set grid_color = '#718096' %}
-    {%- else %}
-      {%- set grid_color = '#FB7185' if grid_watts > tolerance else '#4ADE80' if grid_watts < -tolerance else '#94A3B8' %}
-    {%- endif %}
-    {%- set sun_elevation = state_attr('sun.sun', 'elevation') | float(-90) %}
-    {%- if sun_elevation >= 5 %}
-      {%- set house_color = '#F0F1F0' %}
-      {%- set house_outline = '#F6F6F5' %}
-      {%- set window_base_color = '#665944' %}
-      {%- set window_light_color = '#E6D18A' %}
-      {%- set door_color = '#858988' %}
-      {%- set door_handle_color = '#B4B8B8' %}
-      {%- set hallway_color = '#403528' %}
-      {%- set pole_color = '#98A49D' %}
-      {%- set grass_color = '#477548' %}
-    {%- elif sun_elevation >= -6 %}
-      {%- set house_color = '#A0A2A2' %}
-      {%- set house_outline = '#A9ABAB' %}
-      {%- set window_base_color = '#40392E' %}
-      {%- set window_light_color = '#E6D18A' %}
-      {%- set door_color = '#606565' %}
-      {%- set door_handle_color = '#8C9090' %}
-      {%- set hallway_color = '#352C23' %}
-      {%- set pole_color = '#68736F' %}
-      {%- set grass_color = '#334536' %}
-    {%- else %}
-      {%- set house_color = '#5A5D5F' %}
-      {%- set house_outline = '#65686A' %}
-      {%- set window_base_color = '#17181A' %}
-      {%- set window_light_color = '#E6D18A' %}
-      {%- set door_color = '#A68A63' %}
-      {%- set door_handle_color = '#F0D8A5' %}
-      {%- set hallway_color = '#30271F' %}
-      {%- set pole_color = '#465159' %}
-      {%- set grass_color = '#222D25' %}
-    {%- endif %}
-    {%- set battery_text = (battery_soc | string ~ '%') if battery_valid else '--' %}
-    {%- set battery_soc_color = '#FB7185' if battery_soc < 25 else '#F6C85F' if battery_soc < 60 else '#43E6B5' %}
-    {%- set battery_color = battery_soc_color if battery_valid else '#718096' %}
-    {%- set phase = now().second %}
-    {%- set unix_seconds = as_timestamp(now()) | int %}
-    {%- set window_phase = (unix_seconds // 5) % 4 %}
-    {%- set battery_fill_count = (battery_soc * 16 / 100) | round(0) | int if not no_pv_storage else 0 %}
-    {%- set motion = namespace(commands=[]) %}
-    {%- if solar_stage == 'unknown' %}
-      {%- set motion.commands = motion.commands + [['circle', 2, 3, 2, '#718096'], ['pixel', 2, 3, '#718096']] %}
-    {%- elif solar_stage == 'moon' %}
-      {%- set motion.commands = motion.commands + [['circleFill', 2, 3, 2, '#AFC4D8'], ['circleFill', 3, 2, 2, '#000000']] %}
-    {%- elif solar_stage == 'dawn' %}
-      {%- set motion.commands = motion.commands + [['circleFill', 2, 5, 2, solar_color], ['rectFill', 0, 6, 5, 2, '#000000'], ['line', 1, 5, 3, 5, solar_color]] %}
-    {%- elif solar_stage == 'rising' %}
-      {%- set motion.commands = motion.commands + [['circleFill', 2, 4, 2, solar_color], ['rectFill', 0, 5, 5, 2, '#000000'], ['line', 1, 5, 3, 5, solar_color], ['line', 2, 1, 2, 1, solar_color]] %}
-    {%- else %}
-      {%- set motion.commands = motion.commands + [['circleFill', 2, 3, 2, solar_color], ['line', 2, 0, 2, 0, solar_color], ['line', 0, 3, 0, 3, solar_color], ['line', 4, 3, 4, 3, solar_color], ['pixel', 1, 1, solar_color], ['pixel', 3, 1, solar_color]] %}
-    {%- endif %}
-    {%- if solar_valid and solar_watts > 0 %}
-      {%- set panel_cells = [(26, 3), (25, 4), (27, 4), (24, 5)] %}
-      {%- for offset in [0, 2, 4] %}
-        {%- set point = (phase + offset) % 4 %}
-        {%- set cell = panel_cells[point] %}
-        {%- set motion.commands = motion.commands + [['pixel', cell[0], cell[1], solar_color]] %}
-      {%- endfor %}
-    {%- endif %}
-    {%- if window_phase in [0, 2] %}
-      {%- set motion.commands = motion.commands + [['rectFill', 25, 9, 2, 2, window_light_color]] %}
-    {%- endif %}
-    {%- if window_phase in [1, 2] %}
-      {%- set motion.commands = motion.commands + [['rectFill', 29, 9, 2, 2, window_light_color]] %}
-    {%- endif %}
-    {%- if window_phase == 3 %}
-      {%- set motion.commands = motion.commands + [['pixel', 28, 13, hallway_color]] %}
-    {%- endif %}
-    {%- if grid_valid and grid_watts > tolerance %}
-      {%- for offset in [0, 3, 6] %}
-        {%- set point = (phase + offset) % 16 %}
-        {%- set motion.commands = motion.commands + [['pixel', 49 - point, 14, grid_color]] %}
-      {%- endfor %}
-    {%- elif grid_valid and grid_watts < -tolerance %}
-      {%- for offset in [0, 3, 6] %}
-        {%- set point = (phase + offset) % 16 %}
-        {%- set motion.commands = motion.commands + [['pixel', 34 + point, 14, grid_color]] %}
-      {%- endfor %}
-    {%- endif %}
-    {%- if not no_pv_storage and battery_power_valid and battery_power > battery_tolerance %}
-      {%- for offset in [0, 3, 6] %}
-        {%- set point = (phase + offset) % 15 %}
-        {%- set motion.commands = motion.commands + [['pixel', 21 - point, 14, '#4ADE80']] %}
-      {%- endfor %}
-    {%- elif not no_pv_storage and battery_power_valid and battery_power < -battery_tolerance %}
-      {%- for offset in [0, 3, 6] %}
-        {%- set point = (phase + offset) % 15 %}
-        {%- set motion.commands = motion.commands + [['pixel', 7 + point, 14, '#F6C85F']] %}
-      {%- endfor %}
-    {%- endif %}
-    {%- set fill_cells = [(1, 14), (2, 14), (3, 14), (4, 14), (1, 13), (2, 13), (3, 13), (4, 13), (1, 12), (2, 12), (3, 12), (4, 12), (1, 11), (2, 11), (3, 11), (4, 11)] %}
-    {%- if not no_pv_storage and battery_valid and battery_fill_count > 0 %}
-      {%- for cell in fill_cells[:battery_fill_count] %}
-        {%- set motion.commands = motion.commands + [['pixel', cell[0], cell[1], battery_color]] %}
-      {%- endfor %}
-    {%- endif %}
+  data_payload: >-
     {{ {
-      "durationMs": 9000,
-      "lifetimeMs": 10000,
-      "layout": {
-        "version": 1,
-        "backgroundColor": "#000000",
-        "regions": [
-          {
-            "id": "energy-structure",
-            "box": [0, 0, 52, 16],
-            "draw": (
-              [
-                ["rectFill", 0, 10, 6, 6, "#101A28"],
-                ["rect", 0, 10, 6, 6, battery_color],
-                ["rectFill", 1, 11, 4, 4, "#182536"],
-                ["rectFill", 2, 9, 2, 1, battery_color],
-                ["line", 6, 14, 22, 14, "#143A37"]
-              ] if not no_pv_storage else []
-            ) + [
-              ["line", 23, 6, 27, 2, house_outline],
-              ["line", 28, 2, 32, 6, house_outline],
-              ["rectFill", 24, 6, 8, 9, house_color],
-              ["rect", 24, 6, 8, 9, house_outline],
-              ["line", 26, 3, 24, 5, "#252E39"],
-              ["line", 28, 3, 26, 5, "#252E39"],
-              ["line", 26, 3, 28, 3, "#3A4653"],
-              ["line", 25, 4, 27, 4, "#3A4653"],
-              ["line", 24, 5, 26, 5, "#3A4653"],
-              ["rectFill", 25, 9, 2, 2, window_base_color],
-              ["rectFill", 29, 9, 2, 2, window_base_color],
-              ["rectFill", 27, 11, 2, 4, door_color],
-              ["pixel", 28, 13, door_handle_color],
-              ["pixel", 19, 15, grass_color],
-              ["pixel", 20, 15, grass_color],
-              ["pixel", 21, 15, grass_color],
-              ["pixel", 22, 15, grass_color],
-              ["pixel", 33, 15, grass_color],
-              ["pixel", 34, 15, grass_color],
-              ["pixel", 35, 15, grass_color],
-              ["pixel", 36, 15, grass_color],
-              ["pixel", 37, 15, grass_color],
-              ["line", 23, 15, 32, 15, grass_color],
-              ["line", 33, 14, 50, 14, "#3B2938"],
-              ["line", 51, 0, 51, 15, pole_color],
-              ["line", 49, 6, 51, 6, pole_color],
-              ["line", 49, 15, 51, 15, pole_color]
-            ]
-          },
-          {
-            "id": "energy-flow",
-            "box": [0, 0, 52, 16],
-            "draw": motion.commands
-          },
-          {
-            "id": "solar-power",
-            "box": [3, 6, 20, 5] if no_pv_storage else ([7, 0, 18, 5] if solar_text_align == 'start' else [5, 0, 20, 5]),
-            "text": solar_text,
-            "font": "small",
-            "color": solar_color,
-            "align": solar_text_align,
-            "valign": "center",
-            "scroll": "static"
-          }
-        ] + (
-          [
-            {
-              "id": "battery-charge",
-              "box": [7, 8, 16, 5],
-              "text": battery_text,
-              "font": "small",
-              "color": battery_color,
-              "align": "start",
-              "valign": "center",
-              "scroll": "static"
-            }
-          ] if not no_pv_storage else []
-        ) + [
-          {
-            "id": "grid-power",
-            "box": [32, 8, 19, 5],
-            "text": grid_text,
-            "font": "small",
-            "color": grid_color,
-            "align": "end",
-            "valign": "center",
-            "scroll": "static"
-          },
-          {
-            "id": "home-consumption",
-            "box": [31, 0, 20, 5],
-            "text": home_consumption_text,
-            "font": "small",
-            "color": "#E5D6B6",
-            "align": "end",
-            "valign": "center",
-            "scroll": "static"
-          }
-        ]
-      }
+      "solar": (states(solar_sensor) | float(0) | abs) if (states(solar_sensor) | is_number) else none,
+      "grid": (states(grid_sensor) | float(0)) if (states(grid_sensor) | is_number) else none,
+      "battery_soc": (states(battery_sensor) | float(0)) if not no_pv_storage and battery_sensor is not none and (states(battery_sensor) | is_number) else none,
+      "battery_power": (states(battery_power_sensor) | float(0)) if not no_pv_storage and battery_power_sensor is not none and (states(battery_power_sensor) | is_number) else none,
+      "sun_elevation": (state_attr('sun.sun', 'elevation') | float(0)) if (state_attr('sun.sun', 'elevation') | is_number) else none,
+      "no_storage": no_pv_storage,
+      "solar_low": threshold_low | float(1000),
+      "solar_high": threshold_high | float(10000),
+      "grid_tolerance": grid_tolerance | float(20),
+      "battery_tolerance": battery_power_tolerance | float(5)
     } | to_json }}
 
 triggers:
-  - trigger: state
-    entity_id:
-      - !input solar_power_sensor
-      - !input grid_power_sensor
+  - trigger: event
+    event_type: state_changed
+    id: data_change
   - trigger: time_pattern
-    seconds: /5
+    minutes: "/1"
+    id: heartbeat
+  - trigger: homeassistant
+    event: start
+    id: ha_start
 
-conditions: []
+conditions:
+  - condition: template
+    value_template: >-
+      {{ trigger.id != 'data_change' or
+         trigger.event.data.entity_id in [solar_sensor, grid_sensor, battery_sensor, battery_power_sensor, 'sun.sun'] }}
 
 actions:
-  - repeat:
-      for_each: "{{ devices_topics }}"
-      sequence:
-        - action: mqtt.publish
-          data:
-            qos: 0
-            retain: false
-            topic: "{{ repeat.item }}"
-            payload: "{{ payload }}"
+  - if:
+      - condition: trigger
+        id: ha_start
+    then:
+      - delay: "00:00:10"
+  - action: mqtt.publish
+    data:
+      topic: "{{ state_topic }}"
+      payload: "{{ data_payload }}"
+      qos: 0
+      retain: true
